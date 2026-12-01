@@ -76,7 +76,7 @@ jupyter lab ch28_load_balance.ipynb</code></pre><p>也可以下载后直接用 V
 <blockquote>
 <p>本章回答：router 一旦偏爱某几个专家，被偏爱的越训越好、越来越受欢迎，其他专家闲着白占显存，甚至干脆“死掉”。Switch Transformer 为什么敢只选 1 个专家？专家容量和容量系数是什么，超出容量的 token 去哪了？均衡 loss α·N·Σ f_i P_i 里，f 不可导、P 可导，它是怎么把负载推平的？<br />
 讲解日期：2026-11-26 · 上一章：<a href="../lessons/27-moe-router.html">第 27 章 MoE</a> · 下一章：<a href="../lessons/29-router-zloss-mixtral.html">第 29 章 router z-loss 与 Mixtral</a><br />
-对应原文：Switch Transformer <code>transformer-deep-dive/materials/text/papers/switch-transformer-2101.03961.txt</code> §2.1 top-1 路由、§2.2 专家容量 式 (3) L319–L390（expert capacity = (token 数 / 专家数) × capacity factor；超出的 token 不经过这一层、只走残差；容量系数大于 1 留缓冲）、负载均衡 loss 式 (4)–(6) L400–L441（loss = α·N·Σ f_i·P_i；f_i 是分到专家 i 的 token 比例，不可导；P_i 是给专家 i 的平均概率，可导；均匀时取最小；α = 10⁻²）；GShard <code>gshard-2006.16668.txt</code> §2（top-2 和专家并行的通信）<br />
+对应原文：Switch Transformer <code>transformer-deep-dive/materials/text/papers/switch-transformer-2101.03961.txt</code> §2.1 top-1 路由、§2.2 专家容量 式 (3) L319–L390（expert capacity = (token 数 / 专家数) × capacity factor；超出的 token 不经过这一层、只走残差；容量系数大于 1 留缓冲）、负载均衡 loss 式 (4)–(6) L400–L441（loss = α·N·Σ f_i·P_i；f_i 是分到专家 i 的 token 比例，不可导；P_i 是给专家 i 的平均概率，可导；均匀时取最小；α = 10⁻²）；GShard <code>gshard-2006.16668.txt</code> §2.2 L217–L306（top-2 门控、专家容量、辅助损失）、Algorithm 1 L333 起；§3 L307 起（专家并行的切分与通信）<br />
 本章缩写：Switch（Switch Transformer：每个 token 只“切换”到一个专家）；expert capacity（专家容量：一个专家一批最多收几个 token）；capacity factor（容量系数，CF）；token dropping（丢 token：超出容量的 token 不经过这个 MoE 层）；aux loss = auxiliary loss（辅助损失：加在主 loss 上的均衡项）；f_i、P_i = 专家 i 的实际 token 比例、平均路由概率；α = 均衡 loss 的系数；N = 专家数。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
 </blockquote>
 <h2 id="_1">讲解</h2>
@@ -245,8 +245,8 @@ Switch 只选一个：容量是平均份额乘系数，满了后来的走残差�
 </tr>
 <tr>
 <td>GShard（Lepikhin 等 2020）</td>
-<td>§2</td>
-<td>top-2 路由和专家并行的通信</td>
+<td>§2.2 L217–L306；§3 L307 起</td>
+<td>top-2 路由；专家并行的通信</td>
 </tr>
 <tr>
 <td>CS336 <code>2025 Lecture 4 - MoEs.txt</code></td>
