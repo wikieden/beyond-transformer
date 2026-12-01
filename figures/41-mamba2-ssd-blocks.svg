@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">SSD 分块：对角块矩阵乘，块间传状态</text>
+<text x="16.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">16 × 16 的 M 切成 4 × 4 块。对角块（橙）块内用二次形式直接乘；下面的块（蓝）是低秩的，等于“上一块末尾的状态 h 衰减后乘 C”。</text>
+<rect x="60.0" y="55.0" width="56.0" height="56.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="88.0" y="89.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="normal">L∘CBᵀ</text>
+<rect x="120.0" y="55.0" width="56.0" height="56.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="180.0" y="55.0" width="56.0" height="56.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="240.0" y="55.0" width="56.0" height="56.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="60.0" y="115.0" width="56.0" height="56.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.35"/>
+<text x="88.0" y="149.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">秩 ≤ N</text>
+<rect x="120.0" y="115.0" width="56.0" height="56.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="148.0" y="149.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="normal">L∘CBᵀ</text>
+<rect x="180.0" y="115.0" width="56.0" height="56.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="240.0" y="115.0" width="56.0" height="56.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="60.0" y="175.0" width="56.0" height="56.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.35"/>
+<text x="88.0" y="209.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">秩 ≤ N</text>
+<rect x="120.0" y="175.0" width="56.0" height="56.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.35"/>
+<text x="148.0" y="209.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">秩 ≤ N</text>
+<rect x="180.0" y="175.0" width="56.0" height="56.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="208.0" y="209.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="normal">L∘CBᵀ</text>
+<rect x="240.0" y="175.0" width="56.0" height="56.0" rx="4" fill="#f3f4f6" stroke="none" stroke-width="1.4" opacity="1"/>
+<rect x="60.0" y="235.0" width="56.0" height="56.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.35"/>
+<text x="88.0" y="269.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">秩 ≤ N</text>
+<rect x="120.0" y="235.0" width="56.0" height="56.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.35"/>
+<text x="148.0" y="269.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">秩 ≤ N</text>
+<rect x="180.0" y="235.0" width="56.0" height="56.0" rx="4" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.35"/>
+<text x="208.0" y="269.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">秩 ≤ N</text>
+<rect x="240.0" y="235.0" width="56.0" height="56.0" rx="4" fill="#ea580c" stroke="none" stroke-width="1.4" opacity="0.85"/>
+<text x="268.0" y="269.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#fff" text-anchor="middle" font-weight="normal">L∘CBᵀ</text>
+<rect x="420.0" y="120.0" width="80.0" height="50.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="460.0" y="141.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">h0</text>
+<text x="460.0" y="158.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">N × P</text>
+<text x="460.0" y="110.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">块 0 末尾</text>
+<rect x="525.0" y="120.0" width="80.0" height="50.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="565.0" y="141.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">h1</text>
+<text x="565.0" y="158.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">N × P</text>
+<line x1="500.0" y1="145.0" x2="525.0" y2="145.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="525.0,145.0 517.1,149.2 517.1,140.8" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="565.0" y="110.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">块 1 末尾</text>
+<rect x="630.0" y="120.0" width="80.0" height="50.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="670.0" y="141.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">h2</text>
+<text x="670.0" y="158.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">N × P</text>
+<line x1="605.0" y1="145.0" x2="630.0" y2="145.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="630.0,145.0 622.1,149.2 622.1,140.8" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="670.0" y="110.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">块 2 末尾</text>
+<rect x="735.0" y="120.0" width="80.0" height="50.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="775.0" y="141.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">h3</text>
+<text x="775.0" y="158.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">N × P</text>
+<line x1="710.0" y1="145.0" x2="735.0" y2="145.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="735.0,145.0 727.1,149.2 727.1,140.8" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="775.0" y="110.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">块 3 末尾</text>
+<text x="620.0" y="210.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">块间只传一个小状态（递推）</text>
+<text x="620.0" y="232.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">块内全是矩阵乘（像注意力）</text>
+</svg>

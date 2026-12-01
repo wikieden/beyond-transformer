@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="320" viewBox="0 0 860 320">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">联想回忆：每个 key 改写 3 次，读最后一次的值</text>
+<text x="16.0" y="310.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">d = 16，30 次平均。线性注意力读出的是几次写入的混合；门让近的更重；delta 能换掉旧值。这个玩具里没有该忘的无关信息，所以门控 delta 反而不如 delta。</text>
+<line x1="90.0" y1="235.0" x2="650.0" y2="235.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="239.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">0</text>
+<line x1="90.0" y1="149.3" x2="650.0" y2="149.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="153.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">0.5</text>
+<line x1="90.0" y1="63.6" x2="650.0" y2="63.6" stroke="#e5e7eb" stroke-width="1"/>
+<text x="84.0" y="67.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="end" font-weight="normal">1</text>
+<line x1="90.0" y1="55.0" x2="90.0" y2="235.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="90.0" y="250.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">2</text>
+<line x1="170.0" y1="55.0" x2="170.0" y2="235.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="170.0" y="250.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">4</text>
+<line x1="330.0" y1="55.0" x2="330.0" y2="235.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="330.0" y="250.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">8</text>
+<line x1="490.0" y1="55.0" x2="490.0" y2="235.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="490.0" y="250.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">12</text>
+<line x1="650.0" y1="55.0" x2="650.0" y2="235.0" stroke="#f0f1f3" stroke-width="1"/>
+<text x="650.0" y="250.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#6b7280" text-anchor="middle" font-weight="normal">16</text>
+<line x1="90.0" y1="235.0" x2="650.0" y2="235.0" stroke="#1f2937" stroke-width="1.3"/>
+<line x1="90.0" y1="55.0" x2="90.0" y2="235.0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="370.0" y="267.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle" font-weight="normal">key 的个数</text>
+<text transform="translate(50.0,145.0) rotate(-90)" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="middle">准确率</text>
+<polyline points="90.0,166.4 170.0,179.3 330.0,180.0 490.0,185.0 650.0,191.1" fill="none" stroke="#6b7280" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="90.0" cy="166.4" r="3.5" fill="#6b7280" stroke="#6b7280" stroke-width="0.5"/>
+<circle cx="170.0" cy="179.3" r="3.5" fill="#6b7280" stroke="#6b7280" stroke-width="0.5"/>
+<circle cx="330.0" cy="180.0" r="3.5" fill="#6b7280" stroke="#6b7280" stroke-width="0.5"/>
+<circle cx="490.0" cy="185.0" r="3.5" fill="#6b7280" stroke="#6b7280" stroke-width="0.5"/>
+<circle cx="650.0" cy="191.1" r="3.5" fill="#6b7280" stroke="#6b7280" stroke-width="0.5"/>
+<polyline points="90.0,126.4 170.0,115.0 330.0,120.0 490.0,137.9 650.0,150.4" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="90.0" cy="126.4" r="3.5" fill="#ea580c" stroke="#ea580c" stroke-width="0.5"/>
+<circle cx="170.0" cy="115.0" r="3.5" fill="#ea580c" stroke="#ea580c" stroke-width="0.5"/>
+<circle cx="330.0" cy="120.0" r="3.5" fill="#ea580c" stroke="#ea580c" stroke-width="0.5"/>
+<circle cx="490.0" cy="137.9" r="3.5" fill="#ea580c" stroke="#ea580c" stroke-width="0.5"/>
+<circle cx="650.0" cy="150.4" r="3.5" fill="#ea580c" stroke="#ea580c" stroke-width="0.5"/>
+<polyline points="90.0,63.6 170.0,67.9 330.0,81.4 490.0,101.7 650.0,122.9" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="90.0" cy="63.6" r="3.5" fill="#2563eb" stroke="#2563eb" stroke-width="0.5"/>
+<circle cx="170.0" cy="67.9" r="3.5" fill="#2563eb" stroke="#2563eb" stroke-width="0.5"/>
+<circle cx="330.0" cy="81.4" r="3.5" fill="#2563eb" stroke="#2563eb" stroke-width="0.5"/>
+<circle cx="490.0" cy="101.7" r="3.5" fill="#2563eb" stroke="#2563eb" stroke-width="0.5"/>
+<circle cx="650.0" cy="122.9" r="3.5" fill="#2563eb" stroke="#2563eb" stroke-width="0.5"/>
+<polyline points="90.0,63.6 170.0,67.9 330.0,102.9 490.0,136.4 650.0,161.1" fill="none" stroke="#7c3aed" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<circle cx="90.0" cy="63.6" r="3.5" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.5"/>
+<circle cx="170.0" cy="67.9" r="3.5" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.5"/>
+<circle cx="330.0" cy="102.9" r="3.5" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.5"/>
+<circle cx="490.0" cy="136.4" r="3.5" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.5"/>
+<circle cx="650.0" cy="161.1" r="3.5" fill="#7c3aed" stroke="#7c3aed" stroke-width="0.5"/>
+<line x1="670.0" y1="76.0" x2="692.0" y2="76.0" stroke="#6b7280" stroke-width="2.5"/>
+<text x="698.0" y="80.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">线性</text>
+<line x1="670.0" y1="98.0" x2="692.0" y2="98.0" stroke="#ea580c" stroke-width="2.5"/>
+<text x="698.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">门控 α = 0.9</text>
+<line x1="670.0" y1="120.0" x2="692.0" y2="120.0" stroke="#2563eb" stroke-width="2.5"/>
+<text x="698.0" y="124.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">delta</text>
+<line x1="670.0" y1="142.0" x2="692.0" y2="142.0" stroke="#7c3aed" stroke-width="2.5"/>
+<text x="698.0" y="146.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">门控 delta α = 0.9</text>
+</svg>

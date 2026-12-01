@@ -68,11 +68,11 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
 <span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
 </div></header>
-<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html" class="cur">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html" class="cur">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="41-mamba2-ssd.html"><span class="n">41</span>Mamba-2：SSM 其实是带衰减 mask 的线性注意力</a><a href="42-deltanet.html"><span class="n">42</span>DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值</a><a href="43-hybrid.html"><span class="n">43</span>混合架构：多少层 attention 就够；RWKV；把各家放进同一个框架</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
 <h1 id="transformer">超越 Transformer · 讲义目录</h1>
 <blockquote>
 <p>英文名：<strong>Beyond Transformer</strong> · 在线阅读：<a href="https://wikieden.github.io/beyond-transformer/">https://wikieden.github.io/beyond-transformer/</a> · 前作：《<a href="https://wikieden.github.io/transformer-visual/">从零读懂 Transformer</a>》（24 章）<br />
-计划 51 章 · 8 段 · 每章一个动画（GIF + 可交互页面）· 已写第 1–40 章、第 44–51 章（练习待做）· 79 张复习卡片 · 67 张静态图</p>
+51 章 · 8 段 · 每章一个动画（GIF + 可交互页面）· 51 章全部写完（练习待做）· 84 张复习卡片 · 73 张静态图</p>
 </blockquote>
 <h2 id="_1">这本书讲什么</h2>
 <p>《从零读懂 Transformer》讲完了 2017 年的原版。可今天的大模型早就不是原版的样子了：训练要用 AdamW 和精心排过的学习率，LayerNorm 换成了 RMSNorm，位置编码换成了 RoPE，attention 加了 GQA、滑动窗口和 FlashAttention，FFN 变成了 MoE，有的模型干脆用 Mamba、线性注意力替掉一部分 attention，图片和视频也被切成小块送进同一套结构。这本书沿着这条路线，把 2017 年到现在每一处改动讲清楚：<strong>改了什么、为什么改、代价是什么</strong>。</p>
@@ -652,7 +652,7 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><code>mamba2-ssd-2405.21060.txt</code> §3–§4、§6（F7）</td>
 <td>T17、37、40</td>
 <td>半可分矩阵 = 下三角衰减 mask</td>
-<td>待写</td>
+<td><a href="../lessons/41-mamba2-ssd.html">正文完成</a>，练习待做 · <a href="../animations/41-mamba2-ssd.gif">GIF</a> · <a href="../animations/41-mamba2-ssd.html">▶ 交互</a></td>
 </tr>
 <tr>
 <td>42</td>
@@ -660,15 +660,15 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <td><code>deltanet-parallel-2406.06484.txt</code> §2–§3、附录 B.1（F8）；<code>gated-deltanet-2412.06464.txt</code> §2–§3（F9）</td>
 <td>39、41</td>
 <td>联想记忆：同一个 key 写两次，加法 vs 覆写</td>
-<td>待写</td>
+<td><a href="../lessons/42-deltanet.html">正文完成</a>，练习待做 · <a href="../animations/42-deltanet.gif">GIF</a> · <a href="../animations/42-deltanet.html">▶ 交互</a></td>
 </tr>
 <tr>
 <td>43</td>
 <td>混合架构：多少层 attention 就够；RWKV 另一条路线；各家放到同一框架下看</td>
-<td><code>jamba-2403.19887.txt</code> §2–§3（F10，待核对）；<code>rwkv-2305.13048.txt</code> §3–§4（F11，待核对）；flash-linear-attention README（F12）</td>
+<td><code>jamba-2403.19887.txt</code> §2–§3、§6（F10）；<code>rwkv-2305.13048.txt</code> §2–§3（F11）；flash-linear-attention README（F12）</td>
 <td>37–42</td>
-<td>每 4 层 1 层 attention 的堆叠图</td>
-<td>待写</td>
+<td>每 8 层 1 层 attention 的堆叠图</td>
+<td><a href="../lessons/43-hybrid.html">正文完成</a>，练习待做 · <a href="../animations/43-hybrid.gif">GIF</a> · <a href="../animations/43-hybrid.html">▶ 交互</a></td>
 </tr>
 <tr>
 <td>★</td>
@@ -1045,6 +1045,27 @@ Performer 用正随机特征近似 exp，小权重处也稳；三角特征会出
 固定参数能卷积，却不会挑；让 Δ、B、C 随输入变，重点清空写入，废话原样保留。<br />
 一维选择性 SSM 就是门控 RNN：Δ 就是门。<br />
 不能卷积就并行扫描，大状态只在片上展开，反向重算；两块 Mamba 等于一层 Transformer。</p>
+</blockquote>
+<h3 id="41-mamba-2ssm-mask"><a href="../lessons/41-mamba2-ssd.html">第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力</a></h3>
+<blockquote>
+<p>A 缩成一个数，SSM 就是 y = Mx。<br />
+M = L ∘ CBᵀ：去掉 softmax，乘一张由输入决定的衰减 mask；L 全 1 是线性注意力，常数衰减是 RetNet。<br />
+半可分：左下任切一块，秩不过 N，所以既能递推、又能整张乘。<br />
+分块：对角块矩阵乘，块间传状态；比 Mamba 扫描快二到八倍。</p>
+</blockquote>
+<h3 id="42-deltanet-gated-deltanet"><a href="../lessons/42-deltanet.html">第 42 章 · DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值</a></h3>
+<blockquote>
+<p>只加不减，同一个柜号放两次，外套雨伞混一起。<br />
+delta：先读旧值，算出差，只补差；就是在 ½‖Sk − v‖² 上走一步 SGD。<br />
+伪 value 把它变回纯加法，块内用 UT 变换做矩阵乘。<br />
+门管忘、delta 管改：门像 weight decay 腾地方，delta 精确换旧值，合起来是 Gated DeltaNet。</p>
+</blockquote>
+<h3 id="43-attention-rwkv"><a href="../lessons/43-hybrid.html">第 43 章 · 混合架构：多少层 attention 就够；RWKV；把各家放进同一个框架</a></h3>
+<blockquote>
+<p>只记摘要答不了“照格式”，纯循环模型上下文学习弱；八层里放一层 attention 就补上。<br />
+Jamba 一比七：效果不输，KV cache 小八倍；Mamba 状态和长度无关。<br />
+RWKV：每通道一个记性旋钮，token shift 看上一个词，训练并行、推理递推。<br />
+各家一个式子：门管忘、擦除管改、写入管记；再混几层 attention。</p>
 </blockquote>
 <h3 id="44-vit"><a href="../lessons/44-vit.html">第 44 章 · ViT：把图片切成小块，当成一句话</a></h3>
 <blockquote>

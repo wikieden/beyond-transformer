@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mamba-2 SSD</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 41 章 · 半可分矩阵 = 下三角衰减 mask：三种算法</h1>
+<p class="sub">配套讲义：<a href="../lessons/41-mamba2-ssd.html">第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力</a>。标量 SSM 的 y = Mx，M = L ∘ (CBᵀ)，L_ji = a_j·…·a_{i+1}。格子颜色是 L：离对角线越远越淡。递推一行行算；二次形式整张乘；分块：对角块整张乘、块间传一个状态。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="md">算法</label><select id="md"><option value="0">递推</option><option value="1">二次（整张 M）</option><option value="2">分块 Q=4</option></select><label for="p">进度</label><input type="range" id="p" min="0" max="8" step="1" value="0"><span id="pv">0</span><label for="av">衰减大小 a</label><input type="range" id="av" min="0.5" max="1" step="0.05" value="0.8"><span id="avv">0.8</span></div>
+<p class="note">看点：① 递推模式一行行亮，右边状态 h 每步更新一次；② 二次模式一次全亮，没有状态，全是矩阵乘；③ 分块模式 4 行一块：对角块（橙框）整块算，块间状态只传一次；④ 把 a 拖到 1：L 变成全 1 的下三角，就是普通线性注意力。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['md','p','av'],F=[[0,0,0.8],[0,1,0.8],[0,3,0.8],[0,8,0.8],[1,1,0.8],[2,2,0.8],[2,5,0.8],[2,8,0.8],[2,8,1],[1,8,0.6]];
+const JT=memo('jt',()=>{seed(41);return Array.from({length:8},()=>0.85+0.3*rnd())});
+function render(md,p,av){const N=8,c=30,x0=40,y0=50;const a=JT.map(j=>Math.min(1,av**j));
+ const rows=md==0?p:(md==1?(p>0?N:0):Math.min(N,Math.ceil(p/4)*4));
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){let v=0;if(j>=i){v=1;for(let k=i+1;k<=j;k++)v*=a[k]}const on=j<rows;R(x0+i*c,y0+j*c,c-1,c-1,v>0?'var(--accent)':'var(--line)',v>0?(on?0.15+0.8*v:0.07):.2);if(on&&v>0)T(v.toFixed(2),x0+i*c+c/2,y0+j*c+c/2+4,'middle','s')}
+ if(md==2)for(let b=0;b<2;b++){const s=x0+b*4*c,t=y0+b*4*c;L(s,t,s+4*c,t,'var(--warm)',2);L(s,t+4*c,s+4*c,t+4*c,'var(--warm)',2);L(s,t,s,t+4*c,'var(--warm)',2);L(s+4*c,t,s+4*c,t+4*c,'var(--warm)',2)}
+ frame(330,50,320,240);T(['递推：h_t = a_t h_{t−1} + B_t x_tᵀ，y_t = C_tᵀh_t','二次：Y = (L ∘ CBᵀ) X，一次矩阵乘','分块：对角块 L∘CBᵀ，块间传 h'][md],340,74,'start','s');
+ const st=md==0?p:(md==2?Math.ceil(p/4):0);T(md==1?'没有状态，全是矩阵乘':`状态 h 更新了 ${st} 次`,340,100,'start','m');
+ if(md!=1){const cnt=md==0?8:2;for(let i=0;i<cnt;i++){const on=i<st;R(345+i*(md==0?36:120),130,md==0?30:100,40,'var(--purple)',on?.6:.12);T('h'+i,345+i*(md==0?36:120)+(md==0?15:50),155,'middle','s')}}
+ T(`a ≈ ${(+av).toFixed(2)}：${av>=1?'L 是全 1 下三角 = 线性注意力':'越远衰减越多'}`,340,210,'start','s');
+ cap(`${['递推','二次','分块'][md]}：已算 ${rows} / 8 行`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

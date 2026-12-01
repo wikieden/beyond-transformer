@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力 · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="41-mamba2-ssd.html" class="cur"><span class="n">41</span>Mamba-2：SSM 其实是带衰减 mask 的线性注意力</a><a href="42-deltanet.html"><span class="n">42</span>DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值</a><a href="43-hybrid.html"><span class="n">43</span>混合架构：多少层 attention 就够；RWKV；把各家放进同一个框架</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="41-mamba-2ssm-mask">第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力</h1><div class="run"><a class="btn" href="../animations/41-mamba2-ssd.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch41_mamba2_ssd.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch41_mamba2_ssd.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch41_mamba2_ssd.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：把 Mamba 的 A 从对角矩阵再简化成“一个标量 × 单位阵”，换来了什么？为什么这时 SSM 的输出可以写成 y = Mx，而 M = L ∘ (CBᵀ) 就是“去掉 softmax、乘一个衰减 mask”的注意力？“半可分矩阵”是什么意思，它为什么能保证既有递推算法又有矩阵算法？SSD 的分块算法怎么同时做到线性复杂度和大量用矩阵乘？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/40-mamba.html">第 40 章 Mamba</a> · 下一章：<a href="../lessons/42-deltanet.html">第 42 章 DeltaNet</a><br />
+对应原文：Transformers are SSMs（Dao &amp; Gu 2024）<code>transformer-deep-dive/materials/text/papers/mamba2-ssd-2405.21060.txt</code> 摘要 L20–L26（SSD 层比 Mamba 的选择性扫描快 2–8 倍）、§2.4 L263–L310（线性形式：A 从对角进一步简化成标量 × 单位阵，头维度 P 从 1 增大到 64 或 128；对偶（二次）形式：(L ∘ QKᵀ)·V，<span class="arithmatex">\(L_{ij} = a_i\times\cdots\times a_{j+1}\)</span>；去掉 softmax、多乘一个 mask，mask 替代了位置编码；两者是同一个矩阵 M 的两种乘法）、§3.1 L349–L370（式 3：<span class="arithmatex">\(M_{ji} = C_j^\top A_j\cdots A_{i+1}B_i\)</span>）、§3.2 L371–L494（定义 3.1：下三角里任何子块的秩 ≤ N 叫 N-半可分；定义 3.2 SSS 表示；引理 3.3）、§5.1 L829–L870（标量单位阵 SSM：<span class="arithmatex">\(M = L\circ(CB^\top)\)</span>，L = 1SS(a)；式 16 和带 mask 的核注意力完全相同）、§5.2 L871–L897（L 取因果 mask 就是普通线性注意力）、§6 L898–L1128（定理 6.1：O(TN²) 训练 FLOPs、O(TN) 推理 FLOPs、O(N²) 推理内存，主要是矩阵乘；对角块用二次形式，非对角块是低秩的，用状态传递）、Listing 1 L1137–L1191（segsum：exp(segsum(A)) 就是 1-SS 矩阵）、§7.1 L1281–L1320（A、X、B、C 在块开头一次并行投影，像 Q、K、V；输出投影前加一层归一化）、Figure 10 L1646–L1648（N = 64 时比 Mamba 的融合扫描快 2–8 倍，序列 2K 以上比 FlashAttention-2 快）<br />
+本章缩写：SSD = State Space Duality（状态空间对偶：SSM 和注意力是同一个矩阵的两种算法）；SS / SSS = semiseparable / sequentially semiseparable（半可分 / 顺序半可分）；1-SS = 1 阶半可分（标量衰减生成的下三角 mask）；SMA = Structured Masked Attention（结构化 mask 注意力）；T = 序列长度；N = 状态维度（像注意力里 Q、K 的维度）；P = 头维度（像 V 的维度）；Q（本章）= 分块长度；segsum = segment sum（区间累加）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="a-ssm-2026-11-30">第一步：A 变成一个标量，SSM 就能写成一个矩阵（2026-11-30）</h3>
+<p><strong>类比：每个记账员的“忘性”只用一个数描述。</strong> 第 40 章的 Mamba 里，每个通道、每个状态维度都有自己的衰减速度（A 是对角矩阵）；Mamba-2 让一个头里所有状态维度用<strong>同一个</strong>衰减 <span class="arithmatex">\(a_t\)</span>。这样少了一点表达力，但换来的是：整段计算能写成一个矩阵乘法。</p>
+<p>§2.4（L263–L281）两处简化：</p>
+<ul>
+<li>A 从对角矩阵进一步简化成<strong>标量 × 单位阵</strong>，每一步只有一个数 <span class="arithmatex">\(a_t\in(0, 1]\)</span>；</li>
+<li>头维度 P 从 Mamba 的 1 增大到 64 或 128，和 Transformer 的头一样。</li>
+</ul>
+<p>递推（线性形式）：<span class="arithmatex">\(h_t = a_th_{t-1} + B_tx_t^\top\)</span>（N × P 的状态），<span class="arithmatex">\(y_t = C_t^\top h_t\)</span>。把它展开（§3.1 式 3，L349–L370）：</p>
+<div class="arithmatex">\[y_j = \sum_{i\le j}C_j^\top(a_j\cdots a_{i+1})B_i\,x_i\quad\Longrightarrow\quad y = Mx,\ \ M_{ji} = (a_j\cdots a_{i+1})\cdot C_j^\top B_i\]</div>
+<p><strong>数字演示</strong>（T = 16、N = 2、P = 3，随机的 a、B、C、x）：一步步递推，和先算出整张 16 × 16 的 M 再乘 x，最大误差 6.7 × 10⁻¹⁶。L 的第 3 行前 4 个是 [0.265, 0.374, 0.607, 1.0]，分别是 <span class="arithmatex">\(a_3a_2a_1\)</span>、<span class="arithmatex">\(a_3a_2\)</span>、<span class="arithmatex">\(a_3\)</span>、1。</p>
+<p><strong>一句话</strong>：A 简化成标量后，SSM 的整段计算就是 y = Mx，<span class="arithmatex">\(M_{ji}\)</span> = (从 i 到 j 的衰减连乘) × <span class="arithmatex">\(C_j^\top B_i\)</span>。</p>
+<h3 id="m-l-cbt-mask-2026-11-30">第二步：M = L ∘ (CBᵀ)：这就是带衰减 mask 的线性注意力（2026-11-30）</h3>
+<p><strong>类比：换个名字的同一件事。</strong> 把 C 叫作 Q、B 叫作 K、x 叫作 V，M 就是“Q 和 K 的点积表，再乘一张 mask”。</p>
+<p>§5.1（L829–L870）：因为衰减是标量，可以从 <span class="arithmatex">\(C_j^\top B_i\)</span> 里拿出来：</p>
+<div class="arithmatex">\[M = L\circ(CB^\top),\qquad L_{ji} = \begin{cases}a_j\cdots a_{i+1}, &amp; j\ge i\\ 0, &amp; j &lt; i\end{cases}\]</div>
+<p>这和带 mask 的核注意力 (L ∘ QKᵀ)V（式 16）一字不差。对照 §2.4 列的两处不同（L283–L295）：</p>
+<ul>
+<li><strong>去掉了 softmax</strong>：softmax 会造成 attention sink 之类的问题（第 19、34 章）；</li>
+<li><strong>多乘一个 mask L</strong>：L 由输入决定，控制信息跨时间传多少，替代了位置编码。</li>
+</ul>
+<p>L 取不同的值，就得到前面几章的模型：</p>
+<table>
+<thead>
+<tr>
+<th>L 的元素</th>
+<th>是谁</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全 1（下三角）</td>
+<td>线性注意力（第 37 章）：§5.2 L871–L878</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\gamma^{j-i}\)</span>（a 是常数）</td>
+<td>RetNet 的 D（第 38 章）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(a_j\cdots a_{i+1}\)</span>（a 随输入变）</td>
+<td>Mamba-2</td>
+</tr>
+</tbody>
+</table>
+<p><strong>数字演示</strong>：a ≡ 1 时 L 的第 3 行是 [1, 1, 1, 1, 0, 0]（因果 mask）；a ≡ 0.9 时是 [0.729, 0.81, 0.9, 1, 0, 0]（和第 38 章 D 的那一行一样）。</p>
+<p><img alt="SSM 的矩阵形式" src="../figures/41-mamba2-ssd-matrix.png" />
+<em>图 41-1 · 左：L（下三角，由标量衰减 a 连乘得到）；中：CBᵀ（像 QKᵀ）；右：M = L ∘ CBᵀ。递推算法是“一行行算 y”，二次算法是“整张 M 乘 x”</em></p>
+<p><strong>一句话</strong>：标量 SSM 的 M = L ∘ (CBᵀ)，就是去掉 softmax、乘一个由输入决定的衰减 mask 的线性注意力；L 全 1 是线性注意力，常数衰减是 RetNet。</p>
+<h3 id="m-2026-11-30">第三步：半可分：为什么同一个 M 既能递推又能整张乘（2026-11-30）</h3>
+<p><strong>类比：一张大表里，任意切下“左下角”的一块，都只有 N 个独立的模式。</strong> 这种表既能一行行“滚动”算出来（递推），也能整张算。</p>
+<p>§3.2（L371–L494）定义 3.1：一个下三角矩阵，如果它下三角部分里任何子块的秩都 ≤ N，就叫 <strong>N-半可分</strong>。引理 3.3：SSM 的 M 正是 N-半可分的。原因：行 ≥ j、列 &lt; i 的子块可以拆成“(行那边的 <span class="arithmatex">\(C^\top\)</span> × 衰减) × (中间衰减) × (列那边的衰减 × B)”，中间只经过一个 N 维的状态。</p>
+<p>这就是 Mamba-2 标题里“SSD（状态空间对偶）”的意思：</p>
+<ul>
+<li><strong>线性（递推）形式</strong>：利用半可分结构，O(TNP)，但一步步走；</li>
+<li><strong>二次（注意力）形式</strong>：直接乘整张 M，O(T²(N + P))，全是矩阵乘。</li>
+</ul>
+<p><strong>数字演示</strong>（T = 16、N = 2）：下三角里切三块（8 × 8、12 × 4、4 × 6），秩都是 2。</p>
+<p><strong>一句话</strong>：SSM 的 M 是 N-半可分矩阵，下三角里任意子块的秩不超过 N；正因如此它既能递推（省计算）又能整张乘（用矩阵乘）。</p>
+<h3 id="ssd-2026-11-30">第四步：SSD 分块算法：对角块整张乘，块间传状态（2026-11-30）</h3>
+<p><strong>类比：第 38、39 章的分块形式再来一次。</strong> 块内是小矩阵乘，块间只传一个小状态。</p>
+<p>§6（L898–L1128）把 M 切成 Q × Q 的块：</p>
+<ul>
+<li><strong>对角块</strong>（L1062–L1070）：块内用二次形式 <span class="arithmatex">\((L\circ CB^\top)X\)</span>，是小矩阵乘；</li>
+<li><strong>非对角块</strong>（L1071–L1128）：是低秩的（第三步），等价于“上一块末尾的状态 h 衰减后乘 C”，块间递推只传一个 N × P 的状态。</li>
+</ul>
+<p>定理 6.1（L907–L910）：N = P 时训练 O(TN²) FLOPs，推理 O(TN) FLOPs、O(N²) 内存，<strong>而且工作量主要是矩阵乘</strong>。Listing 1 用 PyTorch 几十行就写完了，核心是 <code>segsum</code>：对 log a 做区间累加，<code>exp(segsum(A))</code> 就是 L。</p>
+<p><strong>数字演示</strong>：块长 4、5、8 时分块结果和递推的最大误差都是 8.9 × 10⁻¹⁶。乘加次数（一个头，N = P = 64、块长 64）：</p>
+<table>
+<thead>
+<tr>
+<th>T</th>
+<th>二次 ∝ T²(N + P)</th>
+<th>递推 ∝ TNP</th>
+<th>分块</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2048</td>
+<td>0.54 G</td>
+<td>0.008 G（一步步走）</td>
+<td>0.034 G（大部分是矩阵乘）</td>
+</tr>
+<tr>
+<td>8192</td>
+<td>8.59 G</td>
+<td>0.034 G</td>
+<td>0.134 G</td>
+</tr>
+</tbody>
+</table>
+<p>实测（Figure 10，L1646–L1648）：状态维度 N = 64 时 SSD 比 Mamba 的融合扫描快 2–8 倍，序列 2K 以上比 FlashAttention-2 还快。状态因此可以开到 Mamba 的 8 倍大（L103–L105）。</p>
+<p>块结构上（§7.1，L1281–L1320）：A、X、B、C 在块开头用一个投影<strong>并行</strong>算出（像 Q、K、V），方便张量并行；输出投影前加一层归一化，防止大模型训练不稳。</p>
+<p><img alt="分块算法" src="../figures/41-mamba2-ssd-blocks.png" />
+<em>图 41-2 · M 切成 4 × 4 块。对角块（橙）用二次形式直接乘；对角线以下的块（蓝）是低秩的，用“上一块的状态衰减后乘 C”算；块间只传一个 N × P 的状态</em></p>
+<p><strong>场景代码</strong>：Mamba-2 论文 Listing 1 的核心几行（PyTorch，原文 L1137–L1191；这段没跑过）：</p>
+<pre><code class="language-python">def segsum(x):                                   # exp(segsum(A)) 就是 1-半可分的 L
+    x_cumsum = torch.cumsum(x, dim=-1)
+    x_segsum = x_cumsum[..., :, None] - x_cumsum[..., None, :]
+    mask = torch.tril(torch.ones(T, T, dtype=bool), diagonal=0)
+    return x_segsum.masked_fill(~mask, -torch.inf)
+L = torch.exp(segsum(A))                         # 块内衰减 mask
+Y_diag = torch.einsum(&quot;bclhn,bcshn,bhcls,bcshp-&gt;bclhp&quot;, C, B, L, X)   # 对角块
+</code></pre>
+<p><strong>一句话</strong>：SSD 分块：对角块用矩阵乘做二次形式，非对角块低秩、用块间状态传递；线性复杂度、又以矩阵乘为主，比 Mamba 的扫描快 2–8 倍。</p>
+<h3 id="mask">动画演示：半可分矩阵 = 下三角衰减 mask</h3>
+<p><img alt="Mamba-2" src="../animations/41-mamba2-ssd.gif" /></p>
+<p>可交互版：<a href="../animations/41-mamba2-ssd.html">animations/41-mamba2-ssd.html</a>（单选：递推 / 二次 / 分块；滑块：进度、衰减大小）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>左边是 L，颜色是 <span class="arithmatex">\(a_j\cdots a_{i+1}\)</span>：离对角线越远越淡（第二步）；</li>
+<li>三种模式下格子被“算到”的顺序不同：递推一行行亮，二次一次全亮，分块按块亮，块间有一个状态方块传下去（第四步）；</li>
+<li>把衰减调到 1：L 变成全 1 的下三角，就是普通线性注意力。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：a = [1, 0.5, 0.8, 0.9]，写出 4 × 4 的 L。</p>
+<p><strong>题 2</strong>（第二步）：如果 a 恒为 1、B = K、C = Q，M = L ∘ (CBᵀ) 和第 37 章的线性注意力差在哪（提示：分母）？</p>
+<p><strong>题 3</strong>（第三步）：一个 N = 1 的 SSM，它的 M 里下三角任意子块的秩最多是多少？这意味着 M 的每一列（对角线以下）彼此是什么关系？</p>
+<p><strong>题 4</strong>（第四步）：T = 4096、块长 Q = 128，SSD 分块要算多少个对角块？块间要传多少次状态？</p>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>A 缩成一个数，SSM 就是 y = Mx。<br />
+M = L ∘ CBᵀ：去掉 softmax，乘一张由输入决定的衰减 mask；L 全 1 是线性注意力，常数衰减是 RetNet。<br />
+半可分：左下任切一块，秩不过 N，所以既能递推、又能整张乘。<br />
+分块：对角块矩阵乘，块间传状态；比 Mamba 扫描快二到八倍。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B80</a>（SSD：M = L ∘ CBᵀ、半可分、分块算法）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Transformers are SSMs（Dao &amp; Gu 2024）</td>
+<td>§2.4 L263–L310</td>
+<td>全文要点的一页摘要</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§3、§5 L343–L897</td>
+<td>半可分矩阵、对偶</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§6、Listing 1 L898–L1191</td>
+<td>分块算法、PyTorch 实现</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§7 L1281 起</td>
+<td>Mamba-2 块设计、多头模式</td>
+</tr>
+<tr>
+<td>本书 <a href="../lessons/38-retnet.html">第 38 章 RetNet</a>、<a href="../lessons/40-mamba.html">第 40 章 Mamba</a></td>
+<td>全部</td>
+<td>D 矩阵；选择性 SSM</td>
+</tr>
+<tr>
+<td>Tri Dao 的 Mamba-2 博客系列</td>
+<td>Part I–IV</td>
+<td>同一套内容的通俗版</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>展开递推</strong>：<span class="arithmatex">\(h_j = \sum_{i\le j}(a_j\cdots a_{i+1})B_ix_i^\top\)</span>，乘 <span class="arithmatex">\(C_j^\top\)</span> 得 <span class="arithmatex">\(y_j\)</span>。</li>
+<li><strong>低秩分解</strong>：子块 <span class="arithmatex">\(M_{j\ge j_0,\ i&lt;i_1}\)</span> = <span class="arithmatex">\([C_j^\top a_{j:j_0}]\cdot[a_{j_0:i_1}]\cdot[a_{i_1:i}B_i]\)</span>，中间维度是 N，所以秩 ≤ N。</li>
+<li><strong>log 空间</strong>：<span class="arithmatex">\(a_j\cdots a_{i+1} = \exp(\sum_{k=i+1}^j\log a_k)\)</span> = exp(区间累加)，和第 39 章 GLA 的 log 空间同一招。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(h_t = a_th_{t-1} + B_tx_t^\top,\ y_t = C_t^\top h_t\)</span></td>
+<td>标量 SSM（线性形式）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(M = L\circ(CB^\top),\ L_{ji} = a_j\cdots a_{i+1}\)</span></td>
+<td>对偶（二次）形式</td>
+</tr>
+<tr>
+<td>下三角任意子块秩 ≤ N</td>
+<td>N-半可分</td>
+</tr>
+<tr>
+<td>训练 O(TN²)，推理 O(TN) FLOPs、O(N²) 内存</td>
+<td>定理 6.1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch41_mamba2_ssd.py</code>，配套测试 <code>tests/test_ch41.py</code>，notebook 在 <code>notebooks/ch41_mamba2_ssd.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch41_mamba2_ssd.py  
+uv run pytest tests/test_ch41.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 递推 = 矩阵</td>
+<td>式 (3)</td>
+<td><code>recurrent</code>、<code>quadratic</code></td>
+<td>误差 6.7e-16</td>
+</tr>
+<tr>
+<td>第二步 L 的特例</td>
+<td>§5.1–§5.2</td>
+<td><code>mask_l</code>、<code>special_cases</code></td>
+<td>全 1 / γ 的幂</td>
+</tr>
+<tr>
+<td>第三步 半可分</td>
+<td>定义 3.1</td>
+<td><code>offdiag_rank</code></td>
+<td>秩 = 2</td>
+</tr>
+<tr>
+<td>第四步 分块</td>
+<td>§6</td>
+<td><code>chunked(a, b, c, x, q)</code></td>
+<td>误差 8.9e-16</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">cs = np.cumsum(np.log(a)); seg = cs[:, None] - cs[None, :]       # segsum
+L = np.where(np.tril(np.ones((T, T), bool)), np.exp(seg), 0.0)
+y_diag = (mask_l(aa) * (cc @ bb.T)) @ xx                          # 对角块
+y_off = (cc @ h) * decay_in[:, None]                              # 上一块的状态
+h = decay_in[-1] * h + (bb * tail[:, None]).T @ xx                # 传给下一块
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>第 0 步的 <span class="arithmatex">\(a_0\)</span> 用不上</strong>：<span class="arithmatex">\(h_0 = B_0x_0\)</span>，<span class="arithmatex">\(a_0\)</span> 乘的是空状态；代码里递推和 segsum 都自然地忽略了它，但分块时每块第一个位置的 <span class="arithmatex">\(a\)</span> 会用来衰减上一块的状态，这一点要对齐。</li>
+<li><strong>一个头里所有 P 维共用同一个 L</strong>：这正是“标量 A”带来的：L 只有 T × T，和 P 无关，所以能和注意力共享同一套 kernel 思路。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 N 从 2 改到 8，<code>offdiag_rank</code> 的结果怎么变？子块比 N 小的时候呢？</li>
+<li>把 a 都设成 1，比较 <code>quadratic</code> 和 <code>ch37_linear_attention.parallel_linear</code>（注意那边有 φ 和分母）。</li>
+</ul><nav class="pager"><a href="40-mamba.html">← 第 40 章 · Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="42-deltanet.html">第 42 章 · DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

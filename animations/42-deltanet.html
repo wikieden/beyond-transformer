@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeltaNet</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 42 章 · 同一个 key 写几次：加法 vs 覆写</h1>
+<p class="sub">配套讲义：<a href="../lessons/42-deltanet.html">第 42 章 · DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值</a>。三个 key（颜色区分）轮流写入 8 次，有的 key 被写了好几次。线性注意力 S ← S + v kᵀ；delta S ← S − β(Sk − v)kᵀ；门控 delta 先把 S 乘 α 再做 delta。右边用每个 key 去读，和它最后一次写的值比。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="t">写到第几次</label><input type="range" id="t" min="0" max="8" step="1" value="0"><span id="tv">0</span><label for="md">更新规则</label><select id="md"><option value="0">线性（只加）</option><option value="1">delta</option><option value="2">门控 delta</option></select><label for="b">β 写入强度</label><input type="range" id="b" min="0" max="1" step="0.1" value="1"><span id="bv">1</span><label for="al">α 门</label><input type="range" id="al" min="0.5" max="1" step="0.05" value="0.9"><span id="alv">0.9</span></div>
+<p class="note">看点：① 线性模式下 key 0 第二次被写后，读出来是两个值的和（打叉）；② delta 模式（β = 1）读出来正好是最后一次写的值（打勾）；③ 把 β 调到 0.5：只换掉一半，读出来是新旧混合；④ 门控 delta 把 α 调小：所有记忆一起变淡，旧 key 读出来变小。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['t','md','b','al'],F=[[0,0,1,0.9],[1,0,1,0.9],[3,0,1,0.9],[8,0,1,0.9],[3,1,1,0.9],[8,1,1,0.9],[8,1,0.5,0.9],[8,2,1,0.9],[8,2,1,0.6]];
+const SEQ=[0,1,0,2,1,0,2,1];const VV=memo('vv',()=>{seed(42);return SEQ.map(()=>Array.from({length:4},()=>Math.round(2*gauss())/2))});
+const KC=['var(--accent)','var(--warm)','var(--good)'];
+function render(t,md,b,al){const d=4;let S=Array.from({length:d},()=>new Array(d).fill(0));const last={};
+ for(let s=0;s<t;s++){const ki=SEQ[s],v=VV[s];last[ki]=v;if(md==2)S=S.map(r=>r.map(x=>x*al));
+  if(md==0){for(let r=0;r<d;r++)S[r][ki]+=v[r]}else{for(let r=0;r<d;r++){const old=S[r][ki];S[r][ki]=old-b*(old-v[r])}}}
+ SEQ.forEach((ki,s)=>{R(40+s*36,48,30,26,KC[ki],s<t?.8:.18);T('k'+ki,55+s*36,66,'middle','s')});T('写入顺序',340,66,'start','s');
+ const mx=Math.max(1,...S.flat().map(Math.abs));for(let r=0;r<d;r++)for(let c=0;c<d;c++){const v=S[r][c];R(40+c*42,100+r*42,40,40,v>=0?'var(--accent)':'var(--warm)',0.08+0.85*Math.abs(v)/mx);T(v.toFixed(1),60+c*42,125+r*42,'middle','s')}T('状态 S（列 = key）',40,290,'start','s');
+ for(let ki=0;ki<3;ki++){const y=100+ki*62,read=S.map(r=>r[ki]),tg=last[ki];T('用 k'+ki+' 读：',250,y+12,'start','s');T('['+read.map(v=>v.toFixed(1)).join(', ')+']',330,y+12,'start','s');
+  if(tg){T('最后写的：['+tg.map(v=>v.toFixed(1)).join(', ')+']',330,y+32,'start','s');const ok=read.every((v,i)=>Math.abs(v-tg[i])<0.05);T(ok?'✓':'✗',620,y+22,'middle','cap')}else T('（还没写）',330,y+32,'start','s')}
+ cap(`${['线性','delta','门控 delta'][md]}，写了 ${t} 次${md>0?'，β = '+(+b).toFixed(1):''}${md==2?'，α = '+(+al).toFixed(2):''}`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

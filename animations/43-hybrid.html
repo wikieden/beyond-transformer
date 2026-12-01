@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>混合架构</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 43 章 · 多少层 attention 就够；各家放进同一个框架</h1>
+<p class="sub">配套讲义：<a href="../lessons/43-hybrid.html">第 43 章 · 混合架构：多少层 attention 就够；RWKV；把各家放进同一个框架</a>。左边是 32 层的堆叠：橙色是 attention 层，蓝色是 Mamba 层。右边是 KV cache（只有 attention 层有，随上下文线性涨）和 Mamba 状态（和上下文无关）。切到“统一框架”看第 37–42 章各模型的位置。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="r">attention 占比</label><input type="range" id="r" min="0" max="4" step="1" value="2"><span id="rv">2</span><label for="ctx">上下文（K token）</label><input type="range" id="ctx" min="16" max="256" step="16" value="256"><span id="ctxv">256</span><label for="vw">看</label><select id="vw"><option value="0">KV cache</option><option value="1">统一框架</option></select></div>
+<p class="note">看点：① attention 占比从“全部”拖到 1 : 7：KV cache 从 128 GiB 降到 16 GiB（这里按 32 个 KV 头算）；② 拖短上下文，KV cache 跟着线性变小，Mamba 状态的柱子不动；③ 切到“统一框架”：一张门 × 擦除的表，每个模型占一格。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['r','ctx','vw'],F=[[4,256,0],[0,256,0],[1,256,0],[2,256,0],[3,256,0],[2,64,0],[2,256,1]];
+const RT=[[1,1],[1,3],[1,7],[0,1],[1,0]],RN=['1 : 1','1 : 3','1 : 7','全 Mamba','全 attention'];
+function render(r,ctx,vw){const [a,m]=RT[r];let nA=0;for(let i=0;i<32;i++){const g=(a+m)||1,pos=i%g;const isA=m==0?true:(a==0?false:pos==Math.floor(g/2));if(isA)nA++;R(40+(i%8)*36,60+Math.floor(i/8)*44,30,36,isA?'var(--warm)':'var(--accent)',.8);T(isA?'A':'M',55+(i%8)*36,83+Math.floor(i/8)*44,'middle','s')}
+ T(`${RN[r]}：32 层里 ${nA} 层 attention`,40,250,'start','m');
+ if(vw==0){const kv=2*nA*32*128*ctx*1024*2/2**30,st=(32-nA)*2*4096*16*2/2**20;frame(370,60,280,200);const M=PM(370,60,280,200,[0,2],[0,140]);
+  const p1=M(0.2,Math.min(kv,140)),p0=M(0.8,0);R(p1[0],p1[1],p0[0]-p1[0],p0[1]-p1[1],'var(--warm)',.85);T(kv.toFixed(1)+' GiB',(p1[0]+p0[0])/2,p1[1]-6,'middle','s');T('KV cache',(p1[0]+p0[0])/2,278,'middle','s');
+  const st2=Math.min(st/1024,140),q1=M(1.2,st2),q0=M(1.8,0);R(q1[0],q1[1],q0[0]-q1[0],Math.max(q0[1]-q1[1],2),'var(--accent)',.85);T(st.toFixed(1)+' MiB',(q1[0]+q0[0])/2,q1[1]-6,'middle','s');T('Mamba 状态',(q1[0]+q0[0])/2,278,'middle','s');
+  cap(`上下文 ${ctx}K：KV cache ${kv.toFixed(1)} GiB（32 个 KV 头、头维 128、16 bit）`)}
+ else{const cols=['G = 1','固定 γ','向量门','标量门'],rws=['只写入','delta'],cell={'0,0':'线性','0,1':'RetNet','0,2':'GLA','0,3':'Mamba-2','1,0':'DeltaNet','1,3':'Gated Δ'};
+  cols.forEach((c,j)=>T(c,430+j*62,80,'middle','s'));rws.forEach((rr,i)=>{T(rr,396,128+i*70,'end','s');for(let j=0;j<4;j++){const t=cell[i+','+j];R(402+j*62,100+i*70,56,56,t?(i?'var(--warm)':'var(--accent)'):'var(--line)',t?.3:.15);if(t)T(t,430+j*62,132+i*70,'middle','s')}});
+  T('S = 门 ⊙ S · 擦除 + 写入',380,270,'start','m');cap('统一框架：门管忘、擦除管改')}}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

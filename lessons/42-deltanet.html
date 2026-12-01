@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 42 章 · DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值 · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="41-mamba2-ssd.html"><span class="n">41</span>Mamba-2：SSM 其实是带衰减 mask 的线性注意力</a><a href="42-deltanet.html" class="cur"><span class="n">42</span>DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值</a><a href="43-hybrid.html"><span class="n">43</span>混合架构：多少层 attention 就够；RWKV；把各家放进同一个框架</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="42-deltanet-gated-deltanet">第 42 章 · DeltaNet 与 Gated DeltaNet：不只往记忆里加，还能覆写旧值</h1><div class="run"><a class="btn" href="../animations/42-deltanet.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch42_deltanet.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch42_deltanet.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch42_deltanet.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：线性注意力把每对 (key, value) 都“加”进状态，同一个 key 写两次会怎样？delta rule 怎么先读出旧值、再换成新值？为什么说它是在状态上做了一步在线回归的 SGD？逐步更新要存每一步的状态，DeltaNet 怎么改写成“伪 value”的加法形式、做到分块并行？Gated DeltaNet 又加了一个门，门和 delta 各管什么？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/41-mamba2-ssd.html">第 41 章 Mamba-2</a> · 下一章：<a href="../lessons/43-hybrid.html">第 43 章 混合架构</a><br />
+对应原文：Parallelizing Linear Transformers with the Delta Rule（Yang 等 2024）<code>transformer-deep-dive/materials/text/papers/deltanet-parallel-2406.06484.txt</code> §2.2 L181–L230（纯加法更新在 L &gt; d 时 key 会“相撞”，难以删除旧的关联；delta rule <span class="arithmatex">\(S_t = S_{t-1} - \beta_t(S_{t-1}k_t - v_t)k_t^\top\)</span>，即在 <span class="arithmatex">\(L_t = \frac12\|Sk_t - v_t\|^2\)</span> 上走一步 SGD；也可以看成先读 <span class="arithmatex">\(v^{old} = S_{t-1}k_t\)</span>，再写入 <span class="arithmatex">\(v^{new} = \beta v_t + (1-\beta)v^{old}\)</span>；β = σ(W_β x) 是写入强度）、§3.1 L231–L271（<span class="arithmatex">\(S_t = \sum u_ik_i^\top\)</span>，伪 value <span class="arithmatex">\(u_t = \beta_t(v_t - v^{old}_t)\)</span>；更新是广义 Householder 变换 <span class="arithmatex">\(S_{t-1}(I - \beta k k^\top) + \beta v k^\top\)</span>；用 WY 表示不必存每步的 S）、§3.2 L272 起（分块并行形式）、§3.4 L447–L464（短卷积；和滑窗、全局 attention 混合）、§4.1 L473–L505（MQAR 上即使不用卷积也满分，低维时胜过 Mamba）；Gated DeltaNet（Yang 等 2025）<code>gated-deltanet-2412.06464.txt</code> §3.1 L290–L394（式 10 <span class="arithmatex">\(S_t = S_{t-1}(\alpha_t(I - \beta_tk_tk_t^\top)) + \beta_tv_tk_t^\top\)</span>；Table 1 线性注意力、Mamba2、DeltaNet、Gated DeltaNet 的在线学习目标；delta rule = 测试时 SGD，门 α = 自适应 weight decay）、§3.2 L361–L394 与 Table 2 L336–L343（S-NIAH：衰减伤长期记忆，门帮助过滤无关信息）、§3.4 L453–L467（q、k 过短卷积和 SiLU，L2 归一化；和滑窗 attention 混合成 H1、H2）<br />
+本章缩写：delta rule（delta 规则：按“预测和目标的差”更新，也叫 Widrow-Hoff 规则、LMS）；β = writing strength（写入强度 / 学习率）；α = 门（整体衰减）；<span class="arithmatex">\(v^{old}\)</span>、<span class="arithmatex">\(v^{new}\)</span> = 用当前 key 读出的旧值、要写入的新值；u = pseudo value（伪 value）；WY / UT = 把多个 Householder 变换的乘积写成紧凑形式的两种表示；Householder（豪斯霍尔德变换：单位阵减一个秩一矩阵）；SGD = Stochastic Gradient Descent（随机梯度下降）；LMS = Least Mean Squares（最小均方）；MQAR = Multi-Query Associative Recall（多查询联想回忆）；S-NIAH = Single Needle-In-A-Haystack（单针大海捞针）；L2 归一化（把向量除以它的长度）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="key-2026-11-30">第一步：只会加的记忆：同一个 key 写两次就混了（2026-11-30）</h3>
+<p><strong>类比：储物柜。</strong> 线性注意力的“写入”像往柜子里再塞一件东西，从不拿出旧的；同一个柜号（key）先放了外套再放雨伞，开柜一看是外套加雨伞混在一起。delta rule 是先把柜里的东西拿出来，再放新的。</p>
+<p>第 37 章的线性注意力：<span class="arithmatex">\(S_t = S_{t-1} + v_tk_t^\top\)</span>，读出 <span class="arithmatex">\(o = Sq\)</span>。§2.2（L181–L190）：纯加法很难删除过去的关联，序列长度 L 超过维度 d 以后，key 必然“相撞”（不可能都互相正交），旧值和新值叠在一起。</p>
+<p><strong>数字演示</strong>（d = 4，同一个单位 key k，先写 v1 = [1, 0, 0, 0]，再写 v2 = [0, 1, 0, 0]，最后用 k 读）：</p>
+<table>
+<thead>
+<tr>
+<th>写法</th>
+<th>读出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性注意力（只加）</td>
+<td>[1, 1, 0, 0]：v1 + v2 混在一起</td>
+</tr>
+<tr>
+<td>delta rule（β = 1）</td>
+<td>[0, 1, 0, 0]：旧值被换掉</td>
+</tr>
+</tbody>
+</table>
+<p>第 39、41 章的门（GLA、Mamba-2）能让旧内容整体变淡，但“变淡”不分对象：要么所有记忆一起淡，要么都不淡，没法只换掉某一个 key 对应的值。</p>
+<p><strong>一句话</strong>：只加不减的记忆里，同一个 key 写两次会叠在一起；门能整体遗忘，却不能精确换掉一个 key 的值。</p>
+<h3 id="delta-rule2026-11-30">第二步：delta rule：先读旧值，再换成新值（2026-11-30）</h3>
+<p><strong>类比：改账而不是记新账。</strong> 先查这个户头上原来记的是多少（读旧值），算出和新数的差，只把差补上去。</p>
+<p>DeltaNet（§2.2，L190–L222）的更新：</p>
+<div class="arithmatex">\[S_t = S_{t-1} - \beta_t(S_{t-1}k_t - v_t)k_t^\top = S_{t-1}(I - \beta_tk_tk_t^\top) + \beta_tv_tk_t^\top\]</div>
+<p>两种看法：</p>
+<ul>
+<li><strong>读、换、写</strong>（L204–L214）：<span class="arithmatex">\(v^{old} = S_{t-1}k_t\)</span> 是用当前 key 读出的旧值；<span class="arithmatex">\(v^{new} = \beta_tv_t + (1-\beta_t)v^{old}\)</span>；把 <span class="arithmatex">\(v^{old}k^\top\)</span> 擦掉、<span class="arithmatex">\(v^{new}k^\top\)</span> 写上。<span class="arithmatex">\(\beta_t = \sigma(W_\beta x_t)\)</span>：β = 1 完全换掉，β = 0 不动；</li>
+<li><strong>在线回归</strong>（L196–L200）：在 <span class="arithmatex">\(L_t(S) = \frac12\|Sk_t - v_t\|^2\)</span> 上用学习率 β 走一步 SGD。线性注意力则相当于在“负内积”上走一步（L201）。这叫 delta rule（Widrow-Hoff / LMS），按“预测 <span class="arithmatex">\(Sk\)</span> 和目标 <span class="arithmatex">\(v\)</span> 的差”更新。</li>
+</ul>
+<p><strong>数字演示</strong>（随机 S、单位 key k、随机 v，看更新前后 ‖Sk − v‖）：</p>
+<table>
+<thead>
+<tr>
+<th>β</th>
+<th>更新前</th>
+<th>更新后</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1.218</td>
+<td>1.218</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>1.218</td>
+<td>0.609</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1.218</td>
+<td>0.000</td>
+</tr>
+</tbody>
+</table>
+<p>‖k‖ = 1 时，更新后 Sk 和 v 的差正好缩成原来的 (1 − β) 倍。</p>
+<p><img alt="加法 vs 覆写" src="../figures/42-deltanet-overwrite.png" />
+<em>图 42-1 · 同一个 key 先写 v1 再写 v2。左：线性注意力，状态里两份叠加，读出 v1 + v2；右：delta rule，先读出 v1、算差、再写入，读出 v2</em></p>
+<p><strong>一句话</strong>：delta rule = 在 ½‖Sk − v‖² 上走一步 SGD：读出旧值、按 β 换成新值，S 乘一个 (I − βkkᵀ) 再加 βvkᵀ。</p>
+<h3 id="value-wy-2026-11-30">第三步：怎么并行训练：伪 value 和 WY 表示（2026-11-30）</h3>
+<p>逐步更新要求 <span class="arithmatex">\(S_{t-1}\)</span> 已知才能算 <span class="arithmatex">\(v^{old}\)</span>，看起来只能一步步走、还要存每一步的 d × d 状态（论文脚注：并行扫描也要物化每步状态，I/O 太大，L224–L229）。</p>
+<p>§3.1（L231–L271）的观察：S 仍然可以写成纯加法</p>
+<div class="arithmatex">\[S_t = \sum_{i\le t}u_ik_i^\top,\qquad u_t = \beta_t\Big(v_t - \sum_{i&lt;t}u_i(k_i^\top k_t)\Big)\]</div>
+<p>也就是把线性注意力里的 v 换成<strong>伪 value</strong> u。u 的递推只用到 key 之间的点积 <span class="arithmatex">\(k_i^\top k_t\)</span>，不用存 S。更新 <span class="arithmatex">\(S(I - \beta kk^\top)\)</span> 是一个广义 Householder 变换；一串这样的乘积可以用 WY 表示（附录 B.1，L1383 起）或 UT 变换（B.2，L1451 起）写成矩阵乘。§3.2（L272 起）据此得到<strong>分块形式</strong>：块内用 UT 变换一次算出整块的 u（矩阵乘），块间传状态，和第 38、39、41 章的分块是同一个骨架。</p>
+<p><strong>数字演示</strong>（6 步、d = 4、随机 β）：按伪 value 写法 <span class="arithmatex">\(\sum u_ik_i^\top\)</span> 算出的 S 和逐步更新的 S 最大误差 4.4 × 10⁻¹⁶。</p>
+<p><strong>场景代码</strong>：fla 库的 DeltaNet 层（README L93 指向 <code>fla/layers/delta_net.py</code>；参数名以库版本为准，需要 GPU，这段没跑过）：</p>
+<pre><code class="language-python">from fla.layers import DeltaNet
+layer = DeltaNet(hidden_size=1024, num_heads=8, use_beta=True, use_short_conv=True)
+y, *_ = layer(x)              # 训练：chunk 模式（UT 变换 + 块间传状态）
+</code></pre>
+<p><strong>一句话</strong>：DeltaNet 的状态也能写成 Σ u kᵀ，伪 value u 只依赖 key 的点积；WY / UT 表示把它变成块内矩阵乘，于是能分块并行训练。</p>
+<h3 id="gated-deltanetdelta-2026-11-30">第四步：Gated DeltaNet：门负责忘，delta 负责改（2026-11-30）</h3>
+<p><strong>类比：储物柜管理员两种工具。</strong> delta rule 是“换掉某个柜子里的东西”；门 α 是“定期把所有柜子清空一部分”。前者精确，后者能腾出地方。</p>
+<p>Gated DeltaNet（式 10，L290–L294）：</p>
+<div class="arithmatex">\[S_t = S_{t-1}\,\alpha_t(I - \beta_tk_tk_t^\top) + \beta_tv_tk_t^\top\]</div>
+<p>Table 1（L310–L330）把几种模型放进同一个“在线学习”框架：</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>更新</th>
+<th>在线学习目标里的特点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>线性注意力</td>
+<td><span class="arithmatex">\(S + vk^\top\)</span></td>
+<td>负内积，不衰减</td>
+</tr>
+<tr>
+<td>Mamba2</td>
+<td><span class="arithmatex">\(\alpha S + vk^\top\)</span></td>
+<td>负内积 + 衰减</td>
+</tr>
+<tr>
+<td>DeltaNet</td>
+<td><span class="arithmatex">\(S(I - \beta kk^\top) + \beta vk^\top\)</span></td>
+<td>回归（delta）</td>
+</tr>
+<tr>
+<td>Gated DeltaNet</td>
+<td><span class="arithmatex">\(S\alpha(I - \beta kk^\top) + \beta vk^\top\)</span></td>
+<td>回归 + 衰减</td>
+</tr>
+</tbody>
+</table>
+<p>从 SGD 的角度（L350–L360），门 α 就是自适应的 <strong>weight decay</strong>。S-NIAH 的结果（Table 2，L336–L343；1.3B 模型）说明两者互补：</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>S-NIAH-1 8K（重复的合成上下文，考长期记忆）</th>
+<th>S-NIAH-2 4K（真实文章，考过滤）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeltaNet</td>
+<td>98.8</td>
+<td>18.6</td>
+</tr>
+<tr>
+<td>Mamba2</td>
+<td>30.4</td>
+<td>56.2</td>
+</tr>
+<tr>
+<td>Gated DeltaNet</td>
+<td>91.8</td>
+<td>92.2</td>
+</tr>
+</tbody>
+</table>
+<p>只有衰减（Mamba2）会把早先的针忘掉；只有 delta（DeltaNet）在真实长文里塞满无关信息、记忆相撞；两者结合各取所长（§3.2，L361–L394）。</p>
+<p><strong>数字演示</strong>（玩具联想回忆：d = 16，每个 key 被改写 3 次、每次配一个新 value，顺序打乱；最后用每个 key 去读，答案是最后一次写的 value；30 次平均）：</p>
+<table>
+<thead>
+<tr>
+<th>key 个数</th>
+<th>线性</th>
+<th>门控 α = 0.9</th>
+<th>delta</th>
+<th>门控 delta α = 0.9</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>0.40</td>
+<td>0.63</td>
+<td>1.00</td>
+<td>1.00</td>
+</tr>
+<tr>
+<td>4</td>
+<td>0.33</td>
+<td>0.70</td>
+<td>0.97</td>
+<td>0.97</td>
+</tr>
+<tr>
+<td>8</td>
+<td>0.32</td>
+<td>0.67</td>
+<td>0.90</td>
+<td>0.77</td>
+</tr>
+<tr>
+<td>16</td>
+<td>0.26</td>
+<td>0.49</td>
+<td>0.65</td>
+<td>0.43</td>
+</tr>
+</tbody>
+</table>
+<p>这个玩具里没有“该忘的无关信息”，所以门只会帮倒忙（门控 delta 不如 delta）；门的好处要在 S-NIAH-2 那种塞满无关内容的场景才显出来。delta 一直最好：它能精确换掉旧值。key 一多（超过 d 的一半），随机 key 彼此不正交，覆写一个也会碰到别的，准确率开始掉。</p>
+<p>块设计上（§3.4，L453–L467）：q、k、v 都过短卷积和 SiLU，q、k 再做 L2 归一化（保证 ‖k‖ = 1，delta 更新才稳定）；也和滑窗 attention 混合成 H1、H2（第 43 章）。在自己的模型上实现线性注意力的三种形式、门控和 delta rule，在 MQAR 上比较，是里程碑 T-M8。</p>
+<p><img alt="联想回忆准确率" src="../figures/42-deltanet-recall.png" />
+<em>图 42-2 · 每个 key 改写 3 次后读最后一次的值。灰：线性注意力（只加，读出几个值的混合）；橙：门控（近的值更重，好一些）；蓝：delta（能换掉旧值，最好）；紫：门控 delta（这个玩具里没有该忘的东西，门反而拖后腿）</em></p>
+<p><strong>一句话</strong>：Gated DeltaNet = 门（整体衰减，像 weight decay）+ delta（精确覆写）；门帮助过滤无关信息，delta 保证记得准，两者互补。</p>
+<h3 id="key-vs">动画演示：同一个 key 写两次，加法 vs 覆写</h3>
+<p><img alt="DeltaNet" src="../animations/42-deltanet.gif" /></p>
+<p>可交互版：<a href="../animations/42-deltanet.html">animations/42-deltanet.html</a>（滑块：写到第几次、β、α；单选：线性 / delta / 门控 delta）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>上面是一串写入操作，几个 key 用颜色区分，有的 key 会被写好几次；</li>
+<li>中间是状态 S（4 × 4），每次写入后变化；右边是用每个 key 读出来的值和它“最后一次写的值”对比，对的打勾；</li>
+<li>线性模式下，同一个 key 写第二次后读出来是两个值的和（打叉）；delta 模式下变成新值（打勾）；把 β 调小，换得不彻底；把 α 调小，所有记忆一起变淡。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：两个 key <span class="arithmatex">\(k_1 = [1, 0]\)</span>、<span class="arithmatex">\(k_2 = [0.6, 0.8]\)</span>（都是单位向量），线性注意力先写 <span class="arithmatex">\((k_1, v_1)\)</span> 再写 <span class="arithmatex">\((k_2, v_2)\)</span>，用 <span class="arithmatex">\(k_1\)</span> 读出来是什么？</p>
+<p><strong>题 2</strong>（第二步）：S = 0、‖k‖ = 1，用 β = 0.5 写两次同一个 (k, v)，读出来是多少倍的 v？</p>
+<p><strong>题 3</strong>（第三步）：写出 <span class="arithmatex">\(u_1\)</span>、<span class="arithmatex">\(u_2\)</span>（用 β、v、k 表示），验证 <span class="arithmatex">\(u_1k_1^\top + u_2k_2^\top\)</span> 等于逐步更新得到的 <span class="arithmatex">\(S_2\)</span>。</p>
+<p><strong>题 4</strong>（第四步）：为什么 Gated DeltaNet 要对 k 做 L2 归一化？如果 ‖k‖ = 2、β = 1，delta 更新后 Sk 会怎样？</p>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>只加不减，同一个柜号放两次，外套雨伞混一起。<br />
+delta：先读旧值，算出差，只补差；就是在 ½‖Sk − v‖² 上走一步 SGD。<br />
+伪 value 把它变回纯加法，块内用 UT 变换做矩阵乘。<br />
+门管忘、delta 管改：门像 weight decay 腾地方，delta 精确换旧值，合起来是 Gated DeltaNet。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B81–B82</a>（B81 delta rule：读旧值、覆写、在线回归；B82 Gated DeltaNet：门 + delta 各管什么）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ DeltaNet 并行化（Yang 等 2024）</td>
+<td>§2.2–§3.2 L181–L404</td>
+<td>delta rule、伪 value、分块形式</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>附录 B.1–B.2 L1383–L1500</td>
+<td>WY、UT 变换推导</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§4.1 L473–L505</td>
+<td>MQAR、MAD 合成任务</td>
+</tr>
+<tr>
+<td>★ Gated DeltaNet（Yang 等 2025）</td>
+<td>§3.1–§3.4 L290–L467；Table 1–2</td>
+<td>门 + delta、在线学习视角、S-NIAH</td>
+</tr>
+<tr>
+<td>Schlag 等 2021《Linear Transformers Are Secretly Fast Weight Programmers》</td>
+<td>§4</td>
+<td>DeltaNet 的原始提出</td>
+</tr>
+<tr>
+<td>本书 <a href="../lessons/37-linear-attention.html">第 37 章 线性注意力</a>、<a href="../lessons/41-mamba2-ssd.html">第 41 章 Mamba-2</a></td>
+<td>全部</td>
+<td>只加的状态；标量门</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>一步 SGD</strong>：<span class="arithmatex">\(\nabla_S\frac12\|Sk - v\|^2 = (Sk - v)k^\top\)</span>，所以 <span class="arithmatex">\(S - \beta(Sk - v)k^\top\)</span> 就是梯度下降一步。</li>
+<li><strong>‖k‖ = 1 时的收缩</strong>：更新后 <span class="arithmatex">\(S'k - v = (Sk - v)(1 - \beta k^\top k) = (1-\beta)(Sk - v)\)</span>。</li>
+<li><strong>Householder</strong>：<span class="arithmatex">\(I - \beta kk^\top\)</span>；β = 2 时是反射，β = 1 时是投影（把 k 方向的分量清零），0 &lt; β &lt; 1 是部分清除。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(S_t = S_{t-1} + v_tk_t^\top\)</span></td>
+<td>线性注意力</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S_t = S_{t-1}(I - \beta_tk_tk_t^\top) + \beta_tv_tk_t^\top\)</span></td>
+<td>delta rule</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S_t = \sum u_ik_i^\top,\ u_t = \beta_t(v_t - \sum_{i&lt;t}u_ik_i^\top k_t)\)</span></td>
+<td>伪 value</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S_t = S_{t-1}\alpha_t(I - \beta_tk_tk_t^\top) + \beta_tv_tk_t^\top\)</span></td>
+<td>Gated DeltaNet（式 10）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch42_deltanet.py</code>，配套测试 <code>tests/test_ch42.py</code>，notebook 在 <code>notebooks/ch42_deltanet.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch42_deltanet.py  
+uv run pytest tests/test_ch42.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 写两次</td>
+<td>加法 vs delta</td>
+<td><code>overwrite_demo()</code></td>
+<td>[1, 1, 0, 0] vs [0, 1, 0, 0]</td>
+</tr>
+<tr>
+<td>第二步 一步 SGD</td>
+<td>§2.2</td>
+<td><code>delta_as_regression()</code></td>
+<td>β = 0.5 时误差减半</td>
+</tr>
+<tr>
+<td>第三步 伪 value</td>
+<td>§3.1</td>
+<td><code>pseudo_values(k, v, beta)</code></td>
+<td>误差 4.4e-16</td>
+</tr>
+<tr>
+<td>第四步 联想回忆</td>
+<td>式 (10)</td>
+<td><code>recall(n, kind=...)</code></td>
+<td>4 个 key：0.33 / 0.70 / 0.97 / 0.97</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">return s - beta * np.outer(s @ k - v, k)               # delta：S − β(Sk − v)kᵀ
+s = alpha * s; return s - beta * np.outer(s @ k - v, k)   # 门控 delta
+old = sum(u[i] * (k[i] @ k[t]) for i in range(t)); u.append(beta[t] * (v[t] - old))   # 伪 value
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>S 的形状约定</strong>：本章按论文写成 d_v × d_k、读出 <span class="arithmatex">\(Sq\)</span>；第 37–39 章的代码是 d_k × d_v、读出 <span class="arithmatex">\(q^\top S\)</span>，两者互为转置，第 43 章的统一框架把它们对上了。</li>
+<li><strong>玩具回忆用的是随机单位 key</strong>：真实模型的 key 是学出来的，会尽量让需要区分的 key 彼此接近正交；随机 key 在 d = 16 时互相有 0.25 左右的重叠，所以 key 一多 delta 的准确率也会掉。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>recall</code> 里每个 key 的改写次数从 3 改成 1（每个 key 只写一次），四种方法的排名会变吗？为什么？</li>
+<li>在 <code>recall</code> 的写入序列里插入一批“无关”的随机 (key, value)，门控 delta 能不能反超 delta？</li>
+</ul><nav class="pager"><a href="41-mamba2-ssd.html">← 第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力</a><a href="43-hybrid.html">第 43 章 · 混合架构：多少层 attention 就够；RWKV；把各家放进同一个框架 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>
