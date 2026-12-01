@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 39 章 · GLA：会遗忘的线性注意力，以及分块为什么又省显存又快 · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html" class="cur"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="39-gla">第 39 章 · GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</h1><div class="run"><a class="btn" href="../animations/39-gla.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch39_gla.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch39_gla.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch39_gla.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：RetNet 的衰减 γ 是固定的，能不能让每一步、每一维“忘多少”都由输入决定？GLA 的门 α_t 怎么算，为什么只用一个向量而不是一整个矩阵？加了随输入变化的门以后，并行形式为什么会数值溢出，log 空间怎么救？分块形式为什么既能用 Tensor Core 做矩阵乘、又不用把每一步的状态存进显存？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/38-retnet.html">第 38 章 RetNet</a> · 下一章：<a href="../lessons/40-mamba.html">第 40 章 Mamba</a><br />
+对应原文：GLA（Yang 等 2024）<code>transformer-deep-dive/materials/text/papers/gla-2312.06635.txt</code> §2 L95–L150（式 1 线性注意力 <span class="arithmatex">\(S_t = S_{t-1} + k_t^\top v_t\)</span>；并行形式因为有 mask M 不能用结合律；§2.2 分块形式：块间 <span class="arithmatex">\(S_{[i+1]} = S_{[i]} + K_{[i]}^\top V_{[i]}\)</span>（式 2））、§3 L186–L296（硬件原则：占用率、Tensor Core 半精度矩阵乘比 CUDA core 快约 16 倍、HBM vs SRAM；FlashLinearAttention 的两种版本：不把块状态写回 HBM（省显存）、写回 HBM（沿序列并行））、§4 L298–L408（线性注意力没有遗忘门；RetNet 用固定衰减；式 3 GLA：<span class="arithmatex">\(S_t = G_t\odot S_{t-1} + k_t^\top v_t\)</span>；Table 1 各模型的 <span class="arithmatex">\(G_t\)</span> 写法，GLA 为 <span class="arithmatex">\(G_t = \alpha_t^\top\mathbf 1\)</span>，<span class="arithmatex">\(\alpha_t = \sigma(x_tW_{\alpha1}W_{\alpha2})^{1/\tau}\)</span>，<span class="arithmatex">\(W_{\alpha1}\in\mathbb R^{d\times16}\)</span> 低秩；并行形式 <span class="arithmatex">\(O = ((Q\odot B)(K/B)^\top\odot M)V\)</span>，<span class="arithmatex">\(b_t\)</span> 是 α 的累积乘积，t 大时极小、K/B 爆掉；式 4 log 空间 <span class="arithmatex">\(P_{ij} = \sum_kQ_{ik}K_{jk}\exp(\log B_{ik} - \log B_{jk})\)</span>，但这样不能用半精度矩阵乘）、§4.2–§4.3 L409 起（分块形式；块内再分一级小块，大部分计算仍用半精度矩阵乘）、§4.4 L445 起（多头 GLA Transformer）、§5 Table 2 L500–L511（1.3B / 100B token：GLA 平均 51.0，Transformer++ 50.9，Mamba 50.0，RetNet 48.9）<br />
+本章缩写：GLA = Gated Linear Attention（门控线性注意力）；<span class="arithmatex">\(G_t\)</span> = 门矩阵（d_k × d_v）；<span class="arithmatex">\(\alpha_t\)</span> = 门向量（d_k 维，每一维一个遗忘率）；τ = temperature（温度：这里是门的开方次数，τ = 16）；<span class="arithmatex">\(b_t\)</span> = 到第 t 步为止 α 的累积乘积；FLA = FlashLinearAttention（本文的 I/O 感知实现）；C = chunk length（块长）；Tensor Core（GPU 上专做矩阵乘的单元）；Transformer++ = 用 LLaMA 配方的强基线 Transformer。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-30">第一步：门由输入决定：每一维、每一步忘多少（2026-11-30）</h3>
+<p><strong>类比：笔记本的橡皮擦。</strong> RetNet 是每天固定把所有旧笔记擦淡 10%；GLA 是每读到一句话，先看看它重要不重要、属于哪个话题，再决定笔记本上哪几栏擦多少：读到“换话题了”就把相关栏擦得很干净，读到无关废话就几乎不擦。</p>
+<p>§4（L298–L330）：线性注意力（第 37 章）没有遗忘，RetNet（第 38 章）的遗忘和输入无关。GLA 让门<strong>随输入变化</strong>（式 3）：</p>
+<div class="arithmatex">\[S_t = G_t\odot S_{t-1} + k_t^\top v_t,\qquad G_t\in(0, 1)^{d_k\times d_v}\]</div>
+<p>如果 <span class="arithmatex">\(G_t\)</span> 是完整的 d_k × d_v 矩阵，从 x 算出它要 d·d_k·d_v 个参数，太大（L337–L341）。GLA 的选择（Table 1）：</p>
+<div class="arithmatex">\[G_t = \alpha_t^\top\mathbf 1,\qquad \alpha_t = \sigma(x_tW_{\alpha1}W_{\alpha2})^{1/\tau}\]</div>
+<ul>
+<li><span class="arithmatex">\(\alpha_t\)</span> 是 d_k 维向量，每一维（每一行状态）一个遗忘率，同一行的 d_v 列共用；</li>
+<li><span class="arithmatex">\(W_{\alpha1}W_{\alpha2}\)</span> 是 d × 16 × d_k 的低秩投影，参数很少；</li>
+<li>τ = 16：sigmoid 的结果再开 16 次方，把门推向接近 1（大部分时候忘得很慢）。</li>
+</ul>
+<p>Table 1 还列出了 Mamba-2、RWKV-6、HGRN-2 等模型，都是同一个式子，只是 <span class="arithmatex">\(G_t\)</span> 的写法不同（第 41、43 章会再用到这张表）。</p>
+<p><strong>数字演示</strong>（16 步、d_k = 4，随机输入）：τ = 16 时 α 的范围 [0.424, 1.000]；第 0 维前 3 步的门是 [0.904, 0.996, 0.793]：第 2 步几乎不忘，第 3 步忘了两成。</p>
+<p>旧记忆衰减多少（α 固定时，过 k 步剩 <span class="arithmatex">\(\alpha^k\)</span>）：</p>
+<table>
+<thead>
+<tr>
+<th>α</th>
+<th>100 步后剩</th>
+<th>1000 步后剩</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.9</td>
+<td>2.66 × 10⁻⁵</td>
+<td>1.75 × 10⁻⁴⁶</td>
+</tr>
+<tr>
+<td>0.99</td>
+<td>0.366</td>
+<td>4.32 × 10⁻⁵</td>
+</tr>
+<tr>
+<td>0.999</td>
+<td>0.905</td>
+<td>0.368</td>
+</tr>
+</tbody>
+</table>
+<p><strong>一句话</strong>：GLA 的状态每步先按门 <span class="arithmatex">\(\alpha_t\)</span> 逐行衰减再写新的；门由输入经低秩投影和 sigmoid 算出，每一维、每一步都能决定忘多少。</p>
+<h3 id="log-2026-11-30">第二步：并行形式：累积乘积会下溢，换到 log 空间（2026-11-30）</h3>
+<p>把式 3 展开（L357–L392）：第 i 个 token 写进状态后，到第 t 步要乘上 <span class="arithmatex">\(\alpha_{i+1}\cdots\alpha_t\)</span>。令 <span class="arithmatex">\(b_t = \prod_{j\le t}\alpha_j\)</span>（累积乘积），这串乘积就是 <span class="arithmatex">\(b_t/b_i\)</span>，于是</p>
+<div class="arithmatex">\[O = \big((Q\odot B)(K/B)^\top\odot M\big)V\]</div>
+<p>看起来和线性注意力一样能用矩阵乘。问题是（L393–L397）：<span class="arithmatex">\(b_t\)</span> 是一串小于 1 的数连乘，t 一大就趋近 0，<strong>K/B 会爆掉</strong>。</p>
+<p><strong>数字演示</strong>（α = 0.9，float32）：<span class="arithmatex">\(b_t\)</span> 在 t = 10、100、500 时是 0.349、2.66 × 10⁻⁵、1.32 × 10⁻²³；从第 843 步起 <span class="arithmatex">\(1/b_t\)</span> 超过 float32 的最大值，变成 inf。16 个 token 的短序列上直接相除还没问题（误差 3.6 × 10⁻¹⁵），长了就不行。</p>
+<p>论文的修法（式 4，L397–L404）：在 log 空间算</p>
+<div class="arithmatex">\[P_{ij} = \sum_kQ_{ik}K_{jk}\exp(\log B_{ik} - \log B_{jk}),\quad i\ge j\]</div>
+<p>i ≥ j 时指数里的数永远 ≤ 0，不会溢出。代价：这不再是一个标准矩阵乘，<strong>用不上 Tensor Core 的半精度矩阵乘</strong>（L404–L407）。</p>
+<p><img alt="门控记忆的衰减" src="../figures/39-gla-decay.png" />
+<em>图 39-1 · 一个在第 0 步写进状态的记忆，之后每一步乘一次门。灰：RetNet 固定 γ = 0.97；蓝：GLA 的门随输入变化，遇到“换话题”的 token（竖线处）门很小，这条记忆被一下子擦掉</em></p>
+<p><strong>一句话</strong>：并行形式要除以累积门 <span class="arithmatex">\(b_t\)</span>，长序列会溢出；log 空间算稳定，但不再是矩阵乘。</p>
+<h3 id="2026-11-30_1">第三步：分块形式：块间传状态，块内小并行（2026-11-30）</h3>
+<p><strong>类比：搬家。</strong> 一件件搬（循环）太慢；整屋子一次性抬（并行）抬不动；装箱（分块）：箱子里的东西一起处理，箱子之间按顺序搬。</p>
+<p>§2.2（L110–L150）先讲普通线性注意力的分块：切成长 C 的块，块间 <span class="arithmatex">\(S_{[i+1]} = S_{[i]} + K_{[i]}^\top V_{[i]}\)</span>（式 2）；块内输出 = 上一块的状态贡献 <span class="arithmatex">\(Q_{[i]}S_{[i]}\)</span> + 块内的并行形式。GLA 的分块（§4.2）同理，只是块间状态要乘上整块的累积门，块内的并行形式用相对于块起点的累积门（块内最多 C 步，不会溢出）。§4.3 再把块内切一级更小的块：小块之间用半精度矩阵乘，只有对角线上的小块用 log 空间，大部分计算回到 Tensor Core 上。</p>
+<p>为什么又快又省显存（§3，L186–L296）：</p>
+<ul>
+<li><strong>快</strong>：Tensor Core 半精度矩阵乘比普通 CUDA core 快约 16 倍（L207–L212）；纯循环形式每步是 d × d 的小操作、用不上；分块后块内是 C × C、C × d 的矩阵乘；</li>
+<li><strong>省显存</strong>：纯循环如果把每一步的 d × d 状态都存进 HBM，是 L × d × d；FLA 的“不物化”版本只在 SRAM 里临时放块状态（L280–L291），和 FlashAttention 一个思路；“物化”版本把每块的状态写回 HBM（只有 L/C 份），换来沿序列维的并行。</li>
+</ul>
+<p><strong>数字演示</strong>（16 个 token、d = 4、随机门）：</p>
+<table>
+<thead>
+<tr>
+<th>对比</th>
+<th>最大误差</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>循环 vs log 空间并行</td>
+<td>5.3 × 10⁻¹⁵</td>
+</tr>
+<tr>
+<td>循环 vs 分块（C = 4）</td>
+<td>3.6 × 10⁻¹⁵</td>
+</tr>
+</tbody>
+</table>
+<p>效果（Table 2，SlimPajama、1.3B 参数、100B token）：GLA 平均 51.0，Transformer++ 50.9，Mamba 50.0，RetNet 48.9。论文还指出 GLA 在需要精确回忆的任务上是线性模型里较强的（L88–L90），但和 softmax 注意力仍有差距。</p>
+<p><strong>场景代码</strong>：fla 库里直接建一个 GLA 模型（README L168–L174 的例子；需要 GPU，这段没跑过）：</p>
+<pre><code class="language-python">from fla.models import GLAConfig
+from transformers import AutoModelForCausalLM
+model = AutoModelForCausalLM.from_config(GLAConfig())   # 训练时自动走 chunk_gla kernel
+</code></pre>
+<p><strong>一句话</strong>：分块形式块间按整块累积门传状态，块内用相对累积门做小并行；块内再分小块让大部分计算回到半精度矩阵乘，状态只在 SRAM 里或每块存一份。</p>
+<h3 id="_2">动画演示：门控让旧信息一点点衰减</h3>
+<p><img alt="GLA" src="../animations/39-gla.gif" /></p>
+<p>可交互版：<a href="../animations/39-gla.html">animations/39-gla.html</a>（滑块：进度、τ；勾选框：门随输入变化 / 固定 γ）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>上面一排是输入 token，有几个“换话题”的 token 标成红色；</li>
+<li>中间是 d_k 行的状态，每一行的亮度是当前还剩多少旧记忆，每一步按这一行的 α 变暗（第一步）；</li>
+<li>勾掉“门随输入变化”就退化成 RetNet：所有行按同一个 γ 匀速变暗；勾上：遇到红色 token 时某几行一下子变暗；</li>
+<li>把 τ 从 16 调到 1：门普遍变小，记忆忘得快得多。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：d = 2048、d_k = d_v = 512，如果门是完整的 d_k × d_v 矩阵、直接从 x 线性投影出来，要多少参数？GLA 的低秩写法（d × 16 + 16 × d_k）要多少？</p>
+<p><strong>题 2</strong>（第二步）：α = 0.95 恒定时，float32 里 <span class="arithmatex">\(1/b_t\)</span> 大约在第几步溢出（float32 最大约 3.4 × 10³⁸）？</p>
+<p><strong>题 3</strong>（第三步）：块长 C = 64、门都是 0.9 时，块内最小的相对累积门 <span class="arithmatex">\(b_t/b_{\text{块起点}}\)</span> 是多少？会不会溢出？</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>RetNet 固定 γ，GLA 让输入决定：每一维、每一步忘多少。<br />
+门是向量不是矩阵，低秩投影加 sigmoid，再开 τ 次方贴近 1。<br />
+并行要除累积门，长了就爆，换 log 空间稳了却不是矩阵乘。<br />
+分块：块间传状态，块内小并行；再切一级，大部分回到 Tensor Core。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B77</a>（GLA 的门、log 空间、分块形式）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ GLA（Yang 等 2024）</td>
+<td>§2 L95–L150、§4.1–§4.2 L298–L420</td>
+<td>分块形式、门、log 空间</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§3 L186–L296；附录 C L1473 起</td>
+<td>硬件原则、通用门控线性注意力的并行与分块推导</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>Table 1（L322–L340）</td>
+<td>各家模型 = 同一个式子换门</td>
+</tr>
+<tr>
+<td>本书 <a href="../lessons/38-retnet.html">第 38 章 RetNet</a>、<a href="../lessons/33-flashattention.html">第 33 章 FlashAttention</a></td>
+<td>全部</td>
+<td>分块形式的来历；I/O 感知</td>
+</tr>
+<tr>
+<td>flash-linear-attention README</td>
+<td>L480 起 benchmark</td>
+<td><code>chunk_gla</code> 和 FlashAttention-2 的速度对比</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>展开递推</strong>：<span class="arithmatex">\(S_t = \sum_{i\le t}\big(\prod_{j=i+1}^t\alpha_j\big)^\top\mathbf 1\odot k_i^\top v_i\)</span>；<span class="arithmatex">\(\prod_{j=i+1}^t\alpha_j = b_t/b_i\)</span>。</li>
+<li><strong>log 空间</strong>：<span class="arithmatex">\(b_t/b_i = \exp(\log b_t - \log b_i)\)</span>，<span class="arithmatex">\(\log b_t = \sum_{j\le t}\log\alpha_j\)</span> 是累加，不会下溢；i ≥ j 时差值 ≤ 0。</li>
+<li><strong>为什么开 τ 次方</strong>：<span class="arithmatex">\(\sigma(z)^{1/16}\)</span> 在 σ(z) = 0.5 时是 0.957，在 0.01 时是 0.75；把大部分门压在 0.9 以上，默认忘得慢。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(S_t = G_t\odot S_{t-1} + k_t^\top v_t\)</span></td>
+<td>门控线性注意力（式 3）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(G_t = \alpha_t^\top\mathbf 1,\ \alpha_t = \sigma(x_tW_{\alpha1}W_{\alpha2})^{1/\tau}\)</span></td>
+<td>GLA 的门（Table 1）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(O = ((Q\odot B)(K/B)^\top\odot M)V\)</span></td>
+<td>并行形式（会溢出）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(P_{ij} = \sum_kQ_{ik}K_{jk}e^{\log B_{ik} - \log B_{jk}}\)</span></td>
+<td>log 空间（式 4）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(S_{[i+1]} = S_{[i]} + K_{[i]}^\top V_{[i]}\)</span></td>
+<td>分块：块间传状态（式 2，无门时）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch39_gla.py</code>，配套测试 <code>tests/test_ch39.py</code>，notebook 在 <code>notebooks/ch39_gla.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch39_gla.py  
+uv run pytest tests/test_ch39.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 门</td>
+<td>Table 1</td>
+<td><code>gates(x, w1, w2, tau=16)</code></td>
+<td>范围 [0.424, 1.000]</td>
+</tr>
+<tr>
+<td>第二步 溢出</td>
+<td>K/B</td>
+<td><code>underflow_demo()</code></td>
+<td>第 843 步 1/b = inf</td>
+</tr>
+<tr>
+<td>第二步 log 空间</td>
+<td>式 (4)</td>
+<td><code>parallel_log</code></td>
+<td>误差 5.3e-15</td>
+</tr>
+<tr>
+<td>第三步 分块</td>
+<td>§4.2</td>
+<td><code>chunkwise(q, k, v, a, c)</code></td>
+<td>误差 3.6e-15</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">s = at[:, None] * s + np.outer(kt, vt)                    # 第 i 行乘 α_t[i]
+p[i, j] = np.sum(q[i] * k[j] * np.exp(lb[i] - lb[j]))     # log 空间，指数 ≤ 0
+cross = (qi * np.exp(lb)) @ s                             # 分块：上一块的状态衰减到块内位置
+s = np.exp(last)[:, None] * s + (ki * np.exp(last - lb)).T @ vi
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>门乘在状态的“行”上</strong>：<span class="arithmatex">\(G_t = \alpha_t^\top\mathbf 1\)</span> 是 d_k × d_v 矩阵，每一行是同一个数，所以代码写成 <code>at[:, None] * s</code>；对应到 q 上，就是 q 的第 i 维乘 <span class="arithmatex">\(b_t[i]\)</span>。</li>
+<li><strong>分块里块内用的是相对于块起点的累积</strong>：<code>lb = np.cumsum(np.log(ai))</code> 每块从 0 重新累加，最多 C 步，数值很安全；跨块的衰减由 <code>np.exp(last)</code> 一次性乘到状态上。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 τ 改成 1 和 64，α 的范围怎么变？对应到“记忆能保留多久”是什么意思？</li>
+<li>把 <code>gates</code> 换成一个常数 0.9（每维都一样），GLA 退化成哪一章的模型？和 <code>ch38_retnet.recurrent</code> 对比输出。</li>
+</ul><nav class="pager"><a href="38-retnet.html">← 第 38 章 · RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="40-mamba.html">第 40 章 · Mamba：选择性状态空间模型，输入决定“记多少、忘多少” →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

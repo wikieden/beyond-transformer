@@ -665,6 +665,176 @@ footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-
 <p>口诀：负载低就加、高就减；只管选谁、不管加权；不进梯度</p>
 </details>
 <hr />
+<h2 id="e">E 高效注意力</h2>
+<h3 id="b66-online-softmax">B66 · online softmax 怎么一遍算出分母？两块的统计量怎么合并？</h3>
+<p>来源：<a href="lessons/31-online-softmax.html">第 31 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>维护 m（到目前为止的最大值）和 d（按 m 缩放过的分母）：m′ = max(m, x)，d′ = d·e^(m − m′) + e^(x − m′)；最大值一跳，旧分母先缩再加新项。</li>
+<li>访存从 safe softmax 的 4 次降到 3 次；1 ≤ d ≤ j，不会溢出。</li>
+<li>合并 (m_a, d_a) ⊕ (m_b, d_b) = (M, d_a e^(m_a−M) + d_b e^(m_b−M))，M = max；满足结合律和交换律，可以任意分块、并行、换顺序。</li>
+</ul>
+<p>口诀：最大值一跳，旧分母乘 e 的（旧减新）再加新项；两块合并取大 m</p>
+</details>
+<hr />
+<h3 id="b67-nn">B67 · 分块注意力怎么做到不存 N×N 的分数表？反向怎么办？</h3>
+<p>来源：<a href="lessons/32-memory-efficient.html">第 32 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>除法挪到最后：attention = Σ v_i e^{s_i} / Σ e^{s_j}；一个 query 只留加权和 v<em>、分母 s</em>、最大值 m* 三样，内存和 n 无关。</li>
+<li>query、key 都切块，每块算完压成 (max, Σe, Σe·v) 就丢；同时存在的分数只有一块（N = 16384 时整表 1 GiB，128×128 的块 64 KiB）。</li>
+<li>反向对“算一块”的函数做 checkpoint，需要时重算；对标准 attention 做 checkpoint 没用，因为它早把整张表生成过。</li>
+</ul>
+<p>口诀：除法挪最后，三样累加量；切块算完就丢，反向重算</p>
+</details>
+<hr />
+<h3 id="b68-flashattention-io">B68 · FlashAttention 为什么算得更多反而更快？IO 复杂度是多少？</h3>
+<p>来源：<a href="lessons/33-flashattention.html">第 33 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>softmax 是 memory-bound：时间花在 HBM（大、慢）读写上，不在 FLOPs 上。标准实现把 N×N 的 S、P 写回 HBM 再读出。</li>
+<li>Algorithm 1：K、V 块和 Q 块搬进 SRAM（小、快），片上算 S、softmax、乘 V，用 online softmax 修正 O；S、P 不出片，一个 kernel 做完；额外内存只有每行 m、ℓ。</li>
+<li>HBM 访问：标准 Θ(Nd + N²)，FlashAttention Θ(N²d²/M)；GPT-2 medium 前向 + 反向 40.3 GB → 4.4 GB、41.7 → 7.3 ms，FLOPs 反而 66.6 → 75.2 G。</li>
+</ul>
+<p>口诀：算得多不怕，搬得多才慢；分数和 P 不出片</p>
+</details>
+<hr />
+<h3 id="b69-flashattention-fa2fa3">B69 · FlashAttention 的反向存什么？FA2、FA3 各改了什么？</h3>
+<p>来源：<a href="lessons/33-flashattention.html">第 33 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>反向不存 P，只存 O 和每行统计量（FA2 只存 logsumexp L = m + log ℓ），按块重算 P = e^(S − L)；多算少搬，反向也更快。</li>
+<li>FA2：O 最后统一除 ℓ，减少非矩阵乘运算（A100 上矩阵乘快 16 倍）；外层 Q 块、沿序列维并行；warp 间分工；约快 2 倍，前向到峰值 73%。</li>
+<li>FA3（H100）：生产者 / 消费者 warp 异步搬运，softmax 藏在异步 WGMMA 后面，FP8；FP16 到 740 TFLOPs/s。</li>
+</ul>
+<p>口诀：只存 logsumexp 重算 P；FA2 少做小运算、沿序列并行，FA3 异步重叠</p>
+</details>
+<hr />
+<h3 id="b70-sparse-transformer-longformer">B70 · Sparse Transformer 和 Longformer 的稀疏图案各是什么？</h3>
+<p>来源：<a href="lessons/34-sparse-sink.html">第 34 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>Sparse Transformer：strided = 前 l 个 + 相差 l 整数倍的位置（l ≈ √N，每行 ≈ 2√N）；fixed = 同一块 + 每块最后 c 个汇总位（文本用）。两层之内任意 j ≤ i 都连得上。</li>
+<li>Longformer：滑窗（感受野 l × w）+ 膨胀滑窗（l × d × w，不同头不同膨胀）+ 少数全局 token（对称：看所有人、被所有人看）。</li>
+<li>单纯滑窗两层只能传 2w 远；图案只是 mask，省计算要靠块稀疏 kernel。</li>
+</ul>
+<p>口诀：环线加快线两层就通；滑窗、膨胀、全局三件套</p>
+</details>
+<hr />
+<h3 id="b71-token">B71 · 滑窗推理为什么必须留住开头几个 token？</h3>
+<p>来源：<a href="lessons/34-sparse-sink.html">第 34 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>训练好的模型把多余的注意力倒给开头几个 token（attention sink），因为它们被后面所有位置看见，最容易被训成“垃圾桶”。</li>
+<li>滑窗挤掉它们，softmax 分母少了一大块，剩下的权重全被抬高，分布崩掉：Llama-2-13B 0 + 1024 PPL 5158，4 + 1020 PPL 5.40。</li>
+<li>是位置不是语义：换成 4 个“\n”也能恢复（5.60）；1–2 个不够、4 个基本够；训练时加专门的 sink token 则留 1 个就够。</li>
+</ul>
+<p>口诀：开头是 sink，挤掉它分母缺一块；留四个就好</p>
+</details>
+<hr />
+<h3 id="b72-ring-attention">B72 · Ring Attention 怎么算？块要多大才能把通信藏住？</h3>
+<p>来源：<a href="lessons/35-ring-attention.html">第 35 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>序列切 H 块分给 H 张卡；每张卡 Q 块不动，K、V 块沿环每轮传一格，算当前块的同时收发下一块；online softmax 合并满足交换律，顺序不同结果相同。</li>
+<li>一块计算 4dc² FLOPs、通信 4cd 字节，c ≥ F/B（算力 / 带宽）就零开销：A100 NVLink c ≈ 1K、每卡序列 ≥ 6c ≈ 6K；InfiniBand 要 ≈ 150K。每卡内存 6 块，和总长无关。</li>
+<li>因果 mask 下顺序切分负载不均（卡 i 算 i + 1 块），要交错（zig-zag）切分。</li>
+</ul>
+<p>口诀：Q 不动 KV 转圈；c ≥ F/B 通信零开销</p>
+</details>
+<hr />
+<h3 id="b73-nsa">B73 · NSA 的三路分支是什么？为什么快？</h3>
+<p>来源：<a href="lessons/36-nsa.html">第 36 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>压缩：每段 key 用小 MLP 压成一个摘要 key；选块：取分数最高的 n 个连续块，读原始 key；滑窗：最近 w 个。三路独立 K、V，门控 g（MLP + sigmoid）加权合并。</li>
+<li>选块分数直接复用压缩分支的注意力分数，几乎免费；同一 GQA 组的头分数相加、共用一套选块，KV 只读一次。</li>
+<li>解码读 ≈ s/16 + 16×64 + 512 个 KV：64K 时 5632 vs 65536，预计 11.6 倍；训练时就稀疏，不是推理时才剪。</li>
+</ul>
+<p>口诀：压缩看摘要、选块读原文、滑窗看近处；分数借压缩路，组内共用</p>
+</details>
+<hr />
+<h2 id="f">F 超越注意力</h2>
+<h3 id="b74-on-rnn">B74 · 线性注意力为什么是 O(N)？为什么说它是 RNN？</h3>
+<p>来源：<a href="lessons/37-linear-attention.html">第 37 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>把 sim(q, k) = exp(qᵀk) 换成 φ(q)ᵀφ(k)（φ = elu + 1，永远为正）；结合律：φ(Q)(φ(K)ᵀV) 先算 d × d 的小表，O(Nd²) 而不是 O(N²d)。</li>
+<li>因果版：S_i = S_{i−1} + φ(k_i)v_iᵀ，z_i = z_{i−1} + φ(k_i)，输出 φ(q_i)ᵀS_i / φ(q_i)ᵀz_i；训练用并行形式，生成用循环形式，没有 KV cache。</li>
+<li>短板：只加不减，旧信息互相覆盖，精确回忆差；后面 RetNet、GLA、Mamba、DeltaNet 都在补。</li>
+</ul>
+<p>口诀：先算 φ(K)ᵀV 小表，N² 变 N；状态只加不减</p>
+</details>
+<hr />
+<h3 id="b75-performer-softmax">B75 · Performer 怎么近似 softmax？为什么要正随机特征？</h3>
+<p>来源：<a href="lessons/37-linear-attention.html">第 37 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>Lemma 1：exp(xᵀy) = E_ω[exp(ωᵀx − ‖x‖²/2)·exp(ωᵀy − ‖y‖²/2)]，ω ~ N(0, I)；取 m 个 ω 求平均，φ(x) = exp(Wx − ‖x‖²/2)/√m。</li>
+<li>三角特征（sin、cos）也无偏，但会出负数；大部分 key 真实权重接近 0，那里方差大、分母可能变负，训练崩。正随机特征核值越小方差越小。</li>
+<li>ω 正交化（Gram-Schmidt）再降方差：FAVOR+。</li>
+</ul>
+<p>口诀：正随机特征近似 exp，小权重处也稳</p>
+</details>
+<hr />
+<h3 id="b76-retnet-retention-d">B76 · RetNet 的 retention 有哪三种形式？D 矩阵是什么？</h3>
+<p>来源：<a href="lessons/38-retnet.html">第 38 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>并行：(QKᵀ ⊙ D)V，D_nm = γ^(n−m)（n ≥ m）否则 0：一张表同时是因果 mask 和按距离衰减。</li>
+<li>循环：S_n = γS_{n−1} + K_nᵀV_n，o_n = Q_nS_n，生成 O(1)；分块：块内并行、块间传状态 R_i = K_[i]ᵀ(V_[i] ⊙ ζ) + γ^B R_{i−1}。</li>
+<li>多尺度：每个头 γ = 1 − 2^(−5−i)，有效记忆 1/(1−γ) 从 32 到 4096；γ 固定、和输入无关。</li>
+</ul>
+<p>口诀：一张 D 表两件事；并行训练、循环生成、分块训长序列</p>
+</details>
+<hr />
+<h3 id="b77-gla-log">B77 · GLA 的门怎么算？并行形式为什么要用 log 空间？分块形式好在哪？</h3>
+<p>来源：<a href="lessons/39-gla.html">第 39 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>S_t = (α_tᵀ1) ⊙ S_{t−1} + k_tᵀv_t，α_t = σ(x_t W1 W2)^(1/τ)（低秩、τ = 16）：每一维、每一步忘多少由输入决定。</li>
+<li>并行形式要除以累积门 b_t = Πα_j，t 大时下溢、K/B 爆掉（α = 0.9 时 float32 第 843 步 1/b = inf）；log 空间稳定，但不是矩阵乘、用不上 Tensor Core。</li>
+<li>分块：块间按整块累积门传状态，块内用相对累积门；块内再分小块，大部分回到半精度矩阵乘；状态只在 SRAM 或每块存一份。</li>
+</ul>
+<p>口诀：门随输入、逐行衰减；累积门会爆，换 log；分块回到矩阵乘</p>
+</details>
+<hr />
+<h3 id="b78-mamba-ssm">B78 · Mamba 的“选择”是什么？为什么固定参数的 SSM 做不了选择性复制？</h3>
+<p>来源：<a href="lessons/40-mamba.html">第 40 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>SSM：h_t = Āh_{t−1} + B̄x_t，y = Ch，ZOH：Ā = exp(ΔA)，B̄ = (ΔA)⁻¹(exp(ΔA) − I)ΔB；A &lt; 0，Δ 大则忘旧写新，Δ 小则原样保留。</li>
+<li>S4 的 Δ、A、B、C 固定（LTI），能写成卷积，但不能按内容挑要记的 token；Mamba 让 Δ、B、C 随输入变（Δ = softplus(…)，先投影到 1 维再广播）。</li>
+<li>选择性复制：S4 18.3%，S6 97.0%，H3 + S6 99.7%；代价是不能卷积。</li>
+</ul>
+<p>口诀：让 Δ、B、C 随输入变：重点清空写入，废话原样保留</p>
+</details>
+<hr />
+<h3 id="b79-ssm-rnn">B79 · 为什么说 SSM 的离散化就是 RNN 的门？时变参数怎么算得快？</h3>
+<p>来源：<a href="lessons/40-mamba.html">第 40 章</a> · 加入 2026-11-30 · 复习记录：（必背，还没考）</p>
+<details>
+<summary>答案</summary>
+<ul>
+<li>Theorem 1：N = 1、A = −1、B = 1、Δ = softplus(z)：Ā = e^(−Δ)，B̄ = 1 − e^(−Δ) = σ(z)，所以 h_t = (1 − g_t)h_{t−1} + g_t x_t，g = σ(z)。</li>
+<li>不能卷积就并行扫描：(a₁, b₁) ⊕ (a₂, b₂) = (a₁a₂, a₂b₁ + b₂) 满足结合律，log₂L 轮做完。</li>
+<li>大状态 (B, L, D, N) 只在 SRAM 里展开，kernel 融合、反向重算；E = 2 时两个 Mamba 块 = 12D² = Transformer 一层。</li>
+</ul>
+<p>口诀：一维选择性 SSM 就是门控 RNN；扫描靠结合律</p>
+</details>
+<hr />
 <h2 id="v-transformer">V 视觉 Transformer</h2>
 <h3 id="b04-vit-tokenn-1">B04 · ViT 怎么把一张图变成一串 token？N 和每块的数怎么算？式 1 里加了哪两样东西？</h3>
 <p>来源：<a href="lessons/44-vit.html">第 44 章</a> · 加入 2026-11-18 · 复习记录：（必背，还没考）</p>

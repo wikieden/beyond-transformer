@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 35 章 · Ring Attention：一张卡放不下的序列，切到一圈卡上转着算 · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html" class="cur"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="35-ring-attention">第 35 章 · Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</h1><div class="run"><a class="btn" href="../animations/35-ring-attention.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch35_ring_attention.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch35_ring_attention.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch35_ring_attention.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：序列长到一张卡连每层的输出都存不下时怎么办？Ring Attention 把序列切成块分给多张卡，每张卡只留自己的 Q，K、V 块沿着一个环一站站传过去，为什么最后每张卡算出的结果和整段注意力一模一样？通信能不能完全藏在计算后面，块至少要多大？加了因果 mask 以后会出什么问题？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/34-sparse-sink.html">第 34 章 稀疏模式与 sink</a> · 下一章：<a href="../lessons/36-nsa.html">第 36 章 Native Sparse Attention</a><br />
+对应原文：Ring Attention with Blockwise Transformers（Liu 等 2023）<code>transformer-deep-dive/materials/text/papers/ring-attention-2310.01889.txt</code> §2 L107–L140（分块注意力和分块 FFN 已把每层激活压到 2bsh；可每层输出仍要存，1 亿 token、hidden 1024 也要超过 1000 GB）、§3 L141–L255（每张卡负责外层循环的一个 Q 块；内层 K、V 块的计算顺序可以随便换，只要统计量正确合并；卡排成一圈，算当前块的同时把 K、V 发给下一张、从上一张收；块大小 c 满足 4dc²/F ≥ 4cd/B 即 c ≥ F/B 时通信零开销；每卡要 6 个块的内存 6bch；Table 1 激活内存对比；Table 2：A100 NVLink 最小块 1.0K、序列 6.2K，InfiniBand 24.5K、149.5K）、Algorithm 1 L265–L282<br />
+本章缩写：host（主机 / 卡：这里指一个设备）；<span class="arithmatex">\(N_h\)</span> = 卡的数量；c = block size（每张卡负责的块长）；s = sequence length（序列长度）；b = batch size；h = hidden size（隐藏维度）；F = FLOPS（每秒浮点运算次数）；B（本章）= bandwidth（卡间带宽）；BPT = Blockwise Parallel Transformer（分块并行 Transformer）；NVLink = NVIDIA 卡间高速互连；InfiniBand = 机器间网络；CP = Context Parallelism（上下文并行）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-30">第一步：一张卡为什么放不下（2026-11-30）</h3>
+<p><strong>类比：一本 1 亿字的书，一个人连目录都背不下来。</strong> 第 32、33 章已经让“读书时的草稿”（注意力中间结果）不随长度平方增长，可每读完一章还得记下这一章的笔记（每层的输出），书一长，笔记本身就放不下。</p>
+<p>§2（L107–L140）：分块注意力（第 32 章）加上分块 FFN（BPT），每层激活降到 2bsh 字节。可是每层的<strong>输出</strong>必须完整存下来，因为下一层的自注意力要看所有位置（L130–L134）。处理 1 亿个 token、batch 1、hidden 1024，就要超过 1000 GB，而一张 GPU / TPU 的 HBM 不到 100 GB（L135–L139）。所以必须把<strong>序列本身</strong>切到多张卡上。</p>
+<p><strong>一句话</strong>：分块能压住注意力的中间结果，压不住每层输出随序列线性增长；序列再长就只能切到多张卡上。</p>
+<h3 id="kv-2026-11-30">第二步：K、V 沿环转一圈（2026-11-30）</h3>
+<p><strong>类比：圆桌传菜。</strong> 每人面前一盘自己的菜（Q 块）不动；转盘上的菜（K、V 块）每一轮转一格。转一圈，每个人都和每一盘菜配过一次，大家同时在吃，没人闲着。</p>
+<p>§3（L141–L190）：序列切成 <span class="arithmatex">\(N_h\)</span> 块，第 i 张卡算第 i 个 Q 块的注意力（外层循环）。内层要和所有 K、V 块算，可每张卡只有自己那一块 K、V。关键观察（L159–L163）：<strong>一个 Q 块和一组 K、V 块的注意力，按任何顺序算都行，只要统计量合并正确</strong>，这正是第 31 章 ⊕ 的交换律。于是：</p>
+<ul>
+<li>所有卡排成一个环；</li>
+<li>每一轮，每张卡用手里的 K、V 块更新自己 Q 块的 (m, ℓ, O)；</li>
+<li><strong>同时</strong>把这块 K、V 发给下一张卡、从上一张卡收新的一块（L165–L170）；</li>
+<li>转 <span class="arithmatex">\(N_h\)</span> 轮，每张卡见过所有 K、V 块；之后各卡各自算 FFN（Algorithm 1，L265–L282）。</li>
+</ul>
+<p><strong>数字演示</strong>（N = 32、d = 8、4 张卡，每卡一块 8 个 token）：</p>
+<table>
+<thead>
+<tr>
+<th>轮次</th>
+<th>卡 0</th>
+<th>卡 1</th>
+<th>卡 2</th>
+<th>卡 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>K/V 块 0</td>
+<td>块 1</td>
+<td>块 2</td>
+<td>块 3</td>
+</tr>
+<tr>
+<td>1</td>
+<td>块 3</td>
+<td>块 0</td>
+<td>块 1</td>
+<td>块 2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>块 2</td>
+<td>块 3</td>
+<td>块 0</td>
+<td>块 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>块 1</td>
+<td>块 2</td>
+<td>块 3</td>
+<td>块 0</td>
+</tr>
+</tbody>
+</table>
+<p>每张卡见块的顺序都不同，最后和整段注意力的最大误差 3.9 × 10⁻¹⁶。</p>
+<p><img alt="K、V 在一圈卡之间传" src="../figures/35-ring-attention-ring.png" />
+<em>图 35-1 · 4 张卡排成环。每张卡的 Q 块（蓝）不动；K、V 块（橙）每轮顺时针传一格，传的同时本卡在算当前这块。转 4 轮，每张卡都和全部 K、V 块算过</em></p>
+<p><strong>场景代码</strong>：论文用 JAX 的 <code>ppermute</code> 在相邻卡之间收发（附录 A；示意，这段没跑过）：</p>
+<pre><code class="language-python">perm = [(i, (i + 1) % n_hosts) for i in range(n_hosts)]      # 发给下一张
+for _ in range(n_hosts):
+    o, l, m = blockwise_attn_update(q, k, v, o, l, m)         # 用当前块更新 (o, ℓ, m)
+    k, v = jax.lax.ppermute((k, v), axis_name=&quot;sp&quot;, perm=perm)  # 和计算重叠
+</code></pre>
+<p><strong>一句话</strong>：每张卡守着自己的 Q 块，K、V 块沿环一轮传一格；靠 online softmax 合并的交换律，顺序不同结果相同。</p>
+<h3 id="2026-11-30_1">第三步：块多大才能把通信藏起来（2026-11-30）</h3>
+<p><strong>类比：传菜要时间，吃一盘也要时间；只要每盘吃的时间比转一格的时间长，就永远不会等菜。</strong></p>
+<p>§3（L191–L240）：块长 c、隐藏维度 d：</p>
+<ul>
+<li>一块的计算：QKᵀ 2dc² + 乘 V 2dc² = <strong>4dc² FLOPs</strong>，耗时 4dc²/F；</li>
+<li>一块的通信：K、V 各 2cd 字节（bf16），共 <strong>4cd 字节</strong>，耗时 4cd/B；</li>
+<li>要求 4dc²/F ≥ 4cd/B，即 <strong>c ≥ F/B</strong>：块长至少是“算力 / 带宽”。</li>
+</ul>
+<p>内存（L237–L247）：每张卡同时要放当前 Q 块、当前 K、V 块、正在收的 K、V 块、输出块，共 6 块，<strong>6bch 字节</strong>，和总序列长度 s 无关。所以每卡序列至少要 s = 6c。</p>
+<p><strong>数字演示</strong>（论文 Table 2）：</p>
+<table>
+<thead>
+<tr>
+<th>设备</th>
+<th>FLOPS</th>
+<th>卡间带宽</th>
+<th>最小块 c = F/B</th>
+<th>每卡最小序列 6c</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A100 NVLink</td>
+<td>312 T</td>
+<td>300 GB/s</td>
+<td>1.0K</td>
+<td>6.2K</td>
+</tr>
+<tr>
+<td>A100 InfiniBand</td>
+<td>312 T</td>
+<td>12.5 GB/s</td>
+<td>24.5K</td>
+<td>149.5K</td>
+</tr>
+<tr>
+<td>TPU v4</td>
+<td>275 T</td>
+<td>268 GB/s</td>
+<td>1.0K</td>
+<td>6.2K</td>
+</tr>
+</tbody>
+</table>
+<p>（代码按 F/B 直接算，InfiniBand 一行是 25.0K / 149.8K，论文表里写 24.5K / 149.5K，差在取整。）机内 NVLink 下每卡几千个 token 就够；跨机 InfiniBand 带宽小 24 倍，每卡要十几万个 token 才能藏住通信。卡越多、总序列越长：<span class="arithmatex">\(N_h\)</span> 张卡能处理 <span class="arithmatex">\(N_h\)</span> 倍长的序列，没有额外开销。</p>
+<p><strong>一句话</strong>：一块的计算 4dc²、通信 4cd，c ≥ F/B 时通信完全藏在计算后面；每卡内存 6 块，和总长度无关。</p>
+<h3 id="mask-2026-11-30">第四步：因果 mask 带来的负载不均（2026-11-30）</h3>
+<p>论文的分析按双向注意力算。语言模型有因果 mask：卡 i 的 Q 块只需要看块 0 到块 i，比它靠后的块整个跳过。</p>
+<p><strong>数字演示</strong>（同上 4 张卡，加因果 mask）：结果仍然正确（误差 4.4 × 10⁻¹⁶），但每张卡实际算的块数是 <strong>[1, 2, 3, 4]</strong>：卡 0 只在第 0 轮有活，后面三轮都在等；整体时间由最忙的卡 3 决定，接近一半的算力浪费了。</p>
+<p>后续工作的修法是把序列不按顺序切：比如 zig-zag / striped 切分，让每张卡分到“前面一点 + 后面一点”，各卡的工作量拉平（《AI Infra》上下文并行一节有 zig-zag Ring Attention 的例子）。Ring Attention 是<strong>调度方式</strong>（K、V 怎么传），上下文并行（CP）是<strong>工作划分</strong>（每张卡负责哪些位置），工业里两者一起用。</p>
+<p><strong>一句话</strong>：因果 mask 让靠前的卡活少、靠后的卡活多；要靠交错切分把负载拉平。</p>
+<h3 id="kv">动画演示：一圈卡传 K、V</h3>
+<p><img alt="Ring Attention" src="../animations/35-ring-attention.gif" /></p>
+<p>可交互版：<a href="../animations/35-ring-attention.html">animations/35-ring-attention.html</a>（滑块：轮次、卡数；勾选框：因果 mask）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>一圈卡，每张卡中间是不动的 Q 块编号，外面的小方块是这一轮手里的 K、V 块；箭头是正在传给下一张的块（第二步）；</li>
+<li>每张卡下面的进度条：已经合并了几块；</li>
+<li>勾上“因果 mask”：手里的块比自己的 Q 块靠后时，卡变灰（闲着），看最后谁最忙（第四步）。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第二步）：8 张卡、K、V 每轮传一格，第 3 轮时卡 5 手里是哪一块 K、V？</p>
+<p><strong>题 2</strong>（第三步）：H100 约 990 TFLOPS（bf16 稠密），NVLink 单向约 450 GB/s，最小块 c 和每卡最小序列大约多少？</p>
+<p><strong>题 3</strong>（第四步）：8 张卡、因果 mask、顺序切分，各卡算的块数是多少？最忙的卡和平均比是几倍？</p>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>序列太长，每层输出都放不下，只能切到多张卡上。<br />
+Q 块不动，K、V 沿环一轮一格；online softmax 能换顺序，所以结果一样。<br />
+计算 4dc²、通信 4cd：c ≥ F/B 就零开销；每卡六块内存，和总长无关。<br />
+因果 mask 让前面的卡闲、后面的卡忙，交错切分拉平。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B72</a>（Ring Attention：环形传 K、V，c ≥ F/B）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Ring Attention（Liu 等 2023）</td>
+<td>§2–§3 L107–L282；Table 1–2</td>
+<td>环形调度、块大小、内存</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>附录 A 代码 L669 起</td>
+<td>JAX 实现</td>
+</tr>
+<tr>
+<td>Blockwise Parallel Transformer（Liu &amp; Abbeel 2023）</td>
+<td>§3</td>
+<td>分块 FFN（每层 2bsh）</td>
+</tr>
+<tr>
+<td>《AI Infra》<a href="https://wikieden.github.io/ai-infra-from-constraints/lessons/33-cp-pp-ep.html">第 33 章 CP、PP、EP</a></td>
+<td>上下文并行一节</td>
+<td>CP 的工作划分</td>
+</tr>
+<tr>
+<td>《AI Infra》<a href="https://wikieden.github.io/ai-infra-from-constraints/lessons/appendix-tp-pp-cp.html">补充 · TP / PP / CP</a></td>
+<td>CP 一节</td>
+<td>zig-zag 切分</td>
+</tr>
+<tr>
+<td>Ultra-Scale Playbook</td>
+<td><code>distributed-pretraining/materials/text/ultrascale-playbook.md</code> L1412（CP）、L1514（Zig-Zag Ring Attention）</td>
+<td>带测量的推导</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>交换律</strong>：(m, ℓ, O) 的 ⊕ 合并满足交换律和结合律（第 31 章），所以 K、V 块到达的顺序不影响结果。</li>
+<li><strong>计算 / 通信重叠条件</strong>：<span class="arithmatex">\(\frac{4dc^2}{F}\ge\frac{4cd}{B}\Leftrightarrow c\ge F/B\)</span>；块长越大，计算按 c² 涨、通信按 c 涨，总能藏住。</li>
+<li><strong>因果负载</strong>：顺序切分时卡 i 要算的块数随 i 线性增加，总时间由最后一张卡决定。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一块计算 4dc² FLOPs，通信 4cd 字节</td>
+<td>块的代价</td>
+</tr>
+<tr>
+<td>c ≥ F/B，s ≥ 6c</td>
+<td>通信零开销条件</td>
+</tr>
+<tr>
+<td>每卡内存 6bch</td>
+<td>和总序列长 s 无关</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch35_ring_attention.py</code>，配套测试 <code>tests/test_ch35.py</code>，notebook 在 <code>notebooks/ch35_ring_attention.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch35_ring_attention.py  
+uv run pytest tests/test_ch35.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 环形传递</td>
+<td>Algorithm 1</td>
+<td><code>ring_attention(q, k, v, hosts)</code></td>
+<td>第 1 轮 [3, 0, 1, 2]；误差 3.9e-16</td>
+</tr>
+<tr>
+<td>第三步 块大小</td>
+<td>c ≥ F/B</td>
+<td><code>min_block(F, B)</code></td>
+<td>NVLink 1.0K / 6.2K</td>
+</tr>
+<tr>
+<td>第四步 因果</td>
+<td>跳过未来块</td>
+<td><code>ring_attention(..., causal=True)</code></td>
+<td>工作量 [1, 2, 3, 4]</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">if causal and j &gt; h:
+    continue                                          # 整块都在未来，跳过
+...
+acc[h] = (o * a[:, None] + (pt @ vj) * b[:, None], l * a + pt.sum(-1) * b, mn)   # online softmax 合并
+kv = [kv[(h - 1) % hosts] for h in range(hosts)]      # 发给下一张、收上一张
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>自己那一块要单独加块内因果 mask</strong>：卡 i 在拿到块 i 时，块内也是下三角；块 j &lt; i 全看，块 j &gt; i 全跳。</li>
+<li><strong>模拟是串行的</strong>：真实实现里“算当前块”和“收发下一块”同时进行；这里一轮内先算完再一起传，只能核对结果和调度表，看不到重叠。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把卡数改成 8，打印调度表，看看每张卡见到 K、V 块的顺序有什么规律。</li>
+<li>写一个 zig-zag 切分：序列切成 2 × 卡数块，卡 i 拿块 i 和块 (2·卡数 − 1 − i)，加因果 mask 后各卡工作量还均匀吗？</li>
+</ul><nav class="pager"><a href="34-sparse-sink.html">← 第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="36-nsa.html">第 36 章 · Native Sparse Attention：让模型自己学该看哪几块 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

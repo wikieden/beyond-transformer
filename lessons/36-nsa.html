@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 36 章 · Native Sparse Attention：让模型自己学该看哪几块 · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html" class="cur"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="36-native-sparse-attention">第 36 章 · Native Sparse Attention：让模型自己学该看哪几块</h1><div class="run"><a class="btn" href="../animations/36-nsa.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch36_nsa.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch36_nsa.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch36_nsa.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：第 34 章的稀疏图案是人定死的，能不能让模型按内容自己挑要看的位置？NSA 的三路分支（压缩、选块、滑窗）各看什么，为什么要分开算再用门控合并？选块的分数从哪来，为什么不用额外计算？同一个 GQA 组里的头为什么要选同一批块？解码 64K 上下文时为什么能快 11.6 倍？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/35-ring-attention.html">第 35 章 Ring Attention</a> · 下一章：<a href="../lessons/37-linear-attention.html">第 37 章 线性注意力</a><br />
+对应原文：Native Sparse Attention（Yuan 等 2025，DeepSeek）<code>transformer-deep-dive/materials/text/papers/native-sparse-attention-2502.11089.txt</code> §2 L171–L254（已有稀疏方法的两个问题：推理加速只在某一阶段、和 GQA 不兼容；只在推理时稀疏、训练时不稀疏）、§3.2 L298–L329（式 3–5：每个 query 动态构造更紧凑的 K̃、Ṽ；三路 C = {cmp, slc, win}，门控 <span class="arithmatex">\(g^c_t\)</span> 来自 MLP + sigmoid；式 6：<span class="arithmatex">\(N_t \ll t\)</span>）、§3.3.1 L335–L355（式 7：长 l、步长 d 的块压成一个 key，φ 是带块内位置编码的 MLP，取 d &lt; l）、§3.3.2 L356–L437（按连续块选：GPU 连续读快、注意力分数有空间连续性；式 8：选块分数直接复用压缩分支的注意力分数；式 10：GQA 组内各头分数相加，共用选块；式 11–12：取 top-n 块）、§3.3.3 L438–L458（滑窗分支：局部模式学得快，会“抄近路”压过另外两路；三路各用独立的 K、V）、§3.4 L459 起（kernel：按 GQA 组一次读取同一批稀疏 KV 块）、§4.1 L583–L590（设置：l = 32、d = 16、l′ = 64、n = 16（含 1 个开头块和 2 个本地块）、w = 512）、§5.2 L801–L811 与 Table 4（解码时只读 (s − l)/d 个压缩 token + n·l′ 个选中 token + w 个邻近 token；64K 时 5632 vs 65536，预计 11.6 倍）、§5.1 L777–L782（训练：64K 时前向 9.0 倍、反向 6.0 倍）<br />
+本章缩写：NSA = Native Sparse Attention（原生稀疏注意力：训练时就稀疏，不是推理时才剪）；cmp = compression（压缩）；slc = selection（选择）；win = sliding window（滑动窗口）；l = 压缩块长；d（本章）= 压缩块的步长（注意不是 head 维度）；l′ = 选择块长；n = 选几块；w = 窗口长；<span class="arithmatex">\(g^c_t\)</span> = 第 c 路的门控；φ = 压缩用的小 MLP；GQA = Grouped-Query Attention（分组查询注意力，第 22 章）；MQA = Multi-Query Attention（多查询注意力）；Triton = OpenAI 的 GPU 编程语言。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-30">第一步：为什么要“原生”稀疏（2026-11-30）</h3>
+<p><strong>类比：考前划重点。</strong> 一种做法是平时全书通读，考前一晚才临时划重点（推理时才稀疏）；另一种是从第一天起就带着“只精读重点”的习惯学（训练时就稀疏），考试时看的方式和平时练的方式一致。</p>
+<p>§2（L171–L254）指出已有稀疏注意力的两个问题：</p>
+<ol>
+<li><strong>加速是假象</strong>：很多方法只在预填充或解码某一个阶段稀疏；或者每个头各选各的 KV，碰上 GQA / MQA（几个头共用一份 KV cache，第 22 章），一个组里所有头选的并集还是要全读，内存访问没少；</li>
+<li><strong>训练不了</strong>：很多方法只在推理时稀疏，模型训练时是全注意力，推理时突然换成稀疏，分布对不上；有的选择操作（如聚类、哈希）不可导，或者非连续访存让训练很慢。</li>
+</ol>
+<p>NSA 的目标：训练和推理用同一种稀疏，选择结果对硬件友好（连续块、按 GQA 组共享）。</p>
+<p><strong>一句话</strong>：稀疏要从训练第一步就用，而且要按块、按 GQA 组选，才能在训练和推理两边都真正省时间。</p>
+<h3 id="2026-11-30_1">第二步：三路分支：压缩看全局，选块看细节，滑窗看近处（2026-11-30）</h3>
+<p><strong>类比：查资料。</strong> 先看每章的摘要（压缩），挑出最相关的两三章精读原文（选块），同时不忘刚读过的几页（滑窗）；最后三方面的理解按重要程度加权合起来（门控）。</p>
+<p>§3.2（L298–L329）：对每个 query <span class="arithmatex">\(q_t\)</span>，不再和全部 <span class="arithmatex">\(k_{:t}, v_{:t}\)</span> 算注意力，而是构造三组更小的 K̃、Ṽ，各算一次注意力，再加权：</p>
+<div class="arithmatex">\[o^*_t = \sum_{c\in\{cmp,\ slc,\ win\}} g^c_t\cdot\text{Attn}(q_t, \tilde K^c_t, \tilde V^c_t)\]</div>
+<p>门控 <span class="arithmatex">\(g^c_t\in[0, 1]\)</span> 由输入经过 MLP 和 sigmoid 得到。</p>
+<ul>
+<li><strong>压缩</strong>（§3.3.1，式 7）：把长 l、步长 d 的一段 key 用小 MLP φ 压成一个 key（value 同理），得到 ≈ t/d 个“摘要 key”。取 d &lt; l 让相邻块有重叠，减少信息被切断；</li>
+<li><strong>选块</strong>（§3.3.2）：把 KV 切成长 l′ 的连续块，挑最重要的 n 块，块里的原始 key、value 全部保留（式 11–12）；</li>
+<li><strong>滑窗</strong>（§3.3.3）：最近 w 个 token。</li>
+</ul>
+<p>为什么滑窗要单独一路（L438–L452）：局部模式学得最快，如果混在一起，模型会“抄近路”只靠局部，压缩和选块两路就学不起来。三路各用<strong>独立的 K、V</strong>，梯度互不干扰。</p>
+<p><strong>数字演示</strong>（玩具：序列 256、d = 16，块长 8、选 2 块、窗口 8；一根“针” key 藏在位置 37）：组内共用的选中块是 <strong>[4, 26]</strong>，第 4 块正好包含位置 37；三路一共只看 32 + 16 + 8 = <strong>56</strong> 个 key，全注意力要看 256 个。</p>
+<p><img alt="NSA 三路分支" src="../figures/36-nsa-branches.png" />
+<em>图 36-1 · 一个 query 的三路：上，压缩分支把每段 key 压成一个摘要 key；中，选块分支按摘要分数挑出 top-n 块，读原始 key；下，滑窗分支只看最近 w 个。三路输出用门控 g 加权相加</em></p>
+<p><strong>一句话</strong>：压缩路看全局摘要，选块路精读最相关的几块，滑窗路看最近的；三路独立算、门控加权合并。</p>
+<h3 id="2026-11-30_2">第三步：选块分数借压缩分支的，组内各头共用一套（2026-11-30）</h3>
+<p><strong>选块分数从哪来</strong>（§3.3.2 式 8–9，L370–L395）：要知道“哪块重要”，本来得先和所有 key 算一遍分数，那就不省了。NSA 直接<strong>复用压缩分支已经算好的注意力分数</strong> <span class="arithmatex">\(p^{cmp}_t = \text{softmax}(q_t^\top\tilde K^{cmp}_t)\)</span>：压缩块和选择块划分一致（l′ = l = d）时，压缩分数就是选块分数；划分不一致时按位置重叠关系把分数加过去（式 9）。选块几乎不额外花计算。</p>
+<p><strong>组内共用</strong>（式 10，L395–L405）：GQA 里一个组的几个 query 头共用一份 KV cache。如果每个头各选各的，读进来的块是并集，内存访问不省。NSA 把组内各头的选块分数<strong>加起来</strong>，选同一批块，一次读、几个头一起用。§3.4 的 kernel 也按这个分组：一次把同一 GQA 组的所有 query 头和它们共用的稀疏 KV 块读进 SRAM（L466–L475），和 FlashAttention 一样分块，但内层循环只走选中的块。</p>
+<p><strong>一句话</strong>：选块的“哪块重要”直接从压缩分支的注意力分数来，几乎免费；同一 GQA 组的头分数相加、共用选块，KV 只读一次。</p>
+<h3 id="kv-2026-11-30">第四步：读多少 KV 就快多少（2026-11-30）</h3>
+<p><strong>类比：从仓库取货，时间几乎只看要搬多少箱。</strong></p>
+<p>解码是 memory-bound 的（第 33 章），时间几乎和读多少 KV cache 成正比（§5.2，L801–L811）。NSA 每步只读：≈ s/d 个压缩 token + n·l′ 个选中 token + w 个窗口 token。</p>
+<p><strong>数字演示</strong>（论文设置：步长 d = 16、选 n = 16 块（含固定的 1 个开头块和 2 个本地块）、块长 l′ = 64、窗口 w = 512；Table 4）：</p>
+<table>
+<thead>
+<tr>
+<th>上下文 s</th>
+<th>全注意力读</th>
+<th>NSA 读 = s/16 + 1024 + 512</th>
+<th>预计加速</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8192</td>
+<td>8192</td>
+<td>2048</td>
+<td>4.0×</td>
+</tr>
+<tr>
+<td>16384</td>
+<td>16384</td>
+<td>2560</td>
+<td>6.4×</td>
+</tr>
+<tr>
+<td>32768</td>
+<td>32768</td>
+<td>3584</td>
+<td>9.1×</td>
+</tr>
+<tr>
+<td>65536</td>
+<td>65536</td>
+<td>5632</td>
+<td>11.6×</td>
+</tr>
+</tbody>
+</table>
+<p>上下文越长，压缩部分按 s/16 涨，选块和窗口是常数，加速越来越大。训练时（§5.1，L777–L782）64K 下前向快 9.0 倍、反向快 6.0 倍（和 Triton 写的 FlashAttention-2 比）。</p>
+<p>固定选中的“开头块”就是第 34 章的 sink：NSA 把它写进了设置里。效果上，27B 模型在通用、长文本、推理基准上和全注意力相当或更好，64K 大海捞针全部找到（§4）。</p>
+<p><img alt="解码读取量" src="../figures/36-nsa-decode.png" />
+<em>图 36-2 · 解码一步要读的 KV 数。灰：全注意力，随上下文线性涨；蓝：NSA，压缩部分 s/16 加上常数 1536；上方标的是预计加速</em></p>
+<p><strong>一句话</strong>：解码时间跟着读的 KV 数走；NSA 只读 s/16 + n·l′ + w 个，64K 时少读 11.6 倍。</p>
+<h3 id="_2">动画演示：三路合并</h3>
+<p><img alt="NSA" src="../animations/36-nsa.gif" /></p>
+<p>可交互版：<a href="../animations/36-nsa.html">animations/36-nsa.html</a>（滑块：选几块 n、窗口 w；按钮：换一个针的位置）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>最上面一排是整段 key，红色的是“针”；</li>
+<li>第二排是压缩摘要，颜色越深分数越高；分数最高的 n 块在第三排被“展开”成原始 key（第二步、第三步）；</li>
+<li>最下面是滑窗；右边的数字是三路一共读了多少个 key，和全注意力比（第四步）。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：GQA 每组 8 个 query 头共用一份 KV。如果每个头各选 4 块、彼此完全不重叠，一组要读多少块？NSA 组内共用时读多少块？</p>
+<p><strong>题 2</strong>（第三步）：为什么选块分数可以直接拿压缩分支的注意力分数，而不用再和原始 key 算一遍？</p>
+<p><strong>题 3</strong>（第四步）：按论文设置，上下文 131072（128K）时 NSA 每步读多少个 KV？预计加速几倍？</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>训练就稀疏，按块选、按组选，才真省时间。<br />
+三路各看一样：压缩看摘要，选块读原文，滑窗看近处；独立 KV，门控合并。<br />
+选块分数借压缩路的，免费；组内各头加起来共用一套，KV 只读一次。<br />
+读多少就花多少：s/16 + 1024 + 512，64K 少读 11.6 倍。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B73</a>（NSA 三路分支、选块分数复用、GQA 组共享）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Native Sparse Attention（Yuan 等 2025）</td>
+<td>§3.2–§3.4 L298–L513</td>
+<td>三路分支、选块、kernel</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§2 L171–L254；§5 L769–L811；§6.1 L821 起</td>
+<td>已有方法的问题；速度；其他选择策略为什么不行</td>
+</tr>
+<tr>
+<td>本书 <a href="../lessons/22-kv-cache-gqa.html">第 22 章 GQA</a>、<a href="../lessons/33-flashattention.html">第 33 章 FlashAttention</a>、<a href="../lessons/34-sparse-sink.html">第 34 章 sink</a></td>
+<td>全部</td>
+<td>前置知识</td>
+</tr>
+<tr>
+<td>MoBA、Quest 等 query-aware 选块方法</td>
+<td>NSA §7.3 L932 起列出</td>
+<td>同一路线的其他做法</td>
+</tr>
+<tr>
+<td>《AI Infra》<a href="https://wikieden.github.io/ai-infra-from-constraints/lessons/10-kv-sparse-linear.html">第 10 章 KV 变小 ②</a></td>
+<td>稀疏索引一节</td>
+<td>推理系统视角</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>门控混合</strong>：三路输出加权和，权重 <span class="arithmatex">\(g\in[0, 1]\)</span> 独立（sigmoid，不是 softmax），三路可以同时开或同时关。</li>
+<li><strong>选块分数的转换</strong>（式 9）：压缩块和选择块划分不同时，选择块 j 的分数 = 与它重叠的所有压缩块分数之和。</li>
+<li><strong>读取量</strong>：<span class="arithmatex">\(\frac{s - l}{d} + 1 + n\,l' + w \approx s/d + n\,l' + w\)</span>（论文 Table 4 用 s/d）。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(o^*_t = \sum_c g^c_t\,\text{Attn}(q_t, \tilde K^c_t, \tilde V^c_t)\)</span></td>
+<td>三路门控合并（式 5）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\tilde K^{cmp}_t = \{\varphi(k_{id+1:id+l})\}\)</span></td>
+<td>压缩（式 7）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p^{slc}_t = p^{cmp}_t = \text{softmax}(q_t^\top\tilde K^{cmp}_t)\)</span></td>
+<td>选块分数（式 8）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(p'^{slc}_t = \sum_{h=1}^{H}p^{slc,(h)}_t\)</span></td>
+<td>GQA 组内共享（式 10）</td>
+</tr>
+<tr>
+<td>解码读 ≈ s/d + n l′ + w</td>
+<td>读取量（§5.2）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch36_nsa.py</code>，配套测试 <code>tests/test_ch36.py</code>，notebook 在 <code>notebooks/ch36_nsa.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch36_nsa.py  
+uv run pytest tests/test_ch36.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 三路</td>
+<td>式 (5)</td>
+<td><code>nsa_one_query(q_heads, k, v)</code></td>
+<td>只看 56 个 key</td>
+</tr>
+<tr>
+<td>第三步 选块 + 组共享</td>
+<td>式 (8)、(10)、(11)</td>
+<td><code>p_cmp.sum(0)</code>、<code>argsort</code></td>
+<td>选中 [4, 26]，针在第 4 块</td>
+</tr>
+<tr>
+<td>第四步 读取量</td>
+<td>Table 4</td>
+<td><code>decode_tokens(s)</code></td>
+<td>2048 / 2560 / 3584 / 5632</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">p_cmp = np.stack([attn(qh[None], kc, vc)[1][0] for qh in q_heads])   # 压缩分支的分数
+shared = p_cmp.sum(0)                                               # 式 (10)：组内相加
+sel = np.sort(np.argsort(-shared)[:n_sel])                          # 式 (11)：top-n 块
+outs.append(gates[0] * o_cmp[0] + gates[1] * o_sel[0] + gates[2] * o_win[0])   # 式 (5)
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>压缩函数用的是块内平均</strong>：论文的 φ 是带块内位置编码的可学习 MLP；平均会把针的信号稀释到 1/8，这里靠把针的 key 放大 4 倍才让它在摘要里冒出来。真实模型里 φ 是学出来的，会学着保留“值得被选中”的信号。</li>
+<li><strong>门控是固定的 1/3</strong>：论文里 g 由输入经 MLP + sigmoid 算出，每个位置、每路都不同；这里只演示三路怎么合，不演示怎么学门。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把针的放大倍数从 4 降到 1，选块还能挑中它吗？把选几块 n_sel 调大呢？</li>
+<li>把两个 query 头改成方向相反的两个随机向量，组内相加后的选块会怎样？</li>
+</ul><nav class="pager"><a href="35-ring-attention.html">← 第 35 章 · Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="37-linear-attention.html">第 37 章 · 线性注意力：去掉 softmax，Transformer 变成 RNN →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mamba</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 40 章 · 选择：输入决定“记多少、忘多少”</h1>
+<p class="sub">配套讲义：<a href="../lessons/40-mamba.html">第 40 章 · Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a>。h_t = e^(−Δ_t)·h_{t−1} + (1 − e^(−Δ_t))·x_t（N = 1、A = −1 的 ZOH）。Δ 大：清空旧状态、写入新输入；Δ ≈ 0：原样保留。红柱是要记的值，灰柱是噪声。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="t">时间步</label><input type="range" id="t" min="0" max="24" step="1" value="0"><span id="tv">0</span><label for="dl">固定 Δ</label><input type="range" id="dl" min="0.1" max="3" step="0.1" value="0.5"><span id="dlv">0.5</span><label><input type="checkbox" id="sl"> 选择性（Δ 随输入）</label></div>
+<p class="note">看点：① 勾上“选择性”：只在红柱处 Δ 变大（中间一排变橙），状态像台阶一样记住最近的重要值，中间的噪声几乎不影响它；② 不勾：每一步 Δ 都一样，状态跟着噪声抖；③ 把固定 Δ 调大调小：大了记得快也忘得快，小了写不进去，怎么调都比不过选择性。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['t','dl','sl'],F=[[0,0.5,1],[4,0.5,1],[11,0.5,1],[17,0.5,1],[24,0.5,1],[24,0.5,0],[24,2.5,0],[24,0.1,0],[24,0.5,1]];
+const KP={3:5,11:-3,18:2};const X=memo('x',()=>{seed(30);return Array.from({length:24},(_,t)=>t in KP?KP[t]:0.3*gauss())});
+function run(sel,dl){let h=0;return X.map((x,t)=>{const d=sel?(t in KP?5:0.001):dl;h=Math.exp(-d)*h+(1-Math.exp(-d))*x;return[h,d]})}
+function render(t,dl,sl){const M=PM(40,45,600,90,[0,24],[-4,6]);frame(40,45,600,90);const z=M(0,0)[1];L(40,z,640,z,'var(--line)',1);
+ X.forEach((x,i)=>{const a=M(i+0.15,Math.max(x,0)),b=M(i+0.85,Math.min(x,0));R(a[0],a[1],b[0]-a[0],b[1]-a[1],i in KP?'var(--bad)':'var(--muted)',i<t?.85:.25)});T('输入 x',44,60,'start','s');
+ const rs=run(sl,dl),ro=run(!sl,dl);rs.forEach(([h,d],i)=>{const x=M(i,0)[0];R(x+3,150,600/24-6,18,(sl&&i in KP)?'var(--warm)':'var(--accent)',i<t?Math.min(0.9,0.12+d/3):.08)});T('Δ',30,164,'end','s');
+ const M2=PM(40,185,600,120,[0,24],[-4,6]);frame(40,185,600,120);const z2=M2(0,0)[1];L(40,z2,640,z2,'var(--line)',1);
+ if(t>0){P(ro.slice(0,t).map((r,i)=>M2(i+0.5,r[0])),'var(--line)',1.5,'4 3');P(rs.slice(0,t).map((r,i)=>M2(i+0.5,r[0])),sl?'var(--accent)':'var(--warm)',2.5)}T('状态 h',44,200,'start','s');
+ cap(t>0?`第 ${t} 步：${sl?'选择性':'固定 Δ = '+(+dl).toFixed(1)}，h = ${rs[t-1][0].toFixed(2)}`:'开始')}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

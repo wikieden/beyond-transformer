@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html" class="cur"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="34-sink-token">第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</h1><div class="run"><a class="btn" href="../animations/34-sparse-sink.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch34_sparse_patterns.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch34_sparse_patterns.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch34_sparse_patterns.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：不让每个词看所有词，只看一部分，有哪些常见的“看法”（图案）？Sparse Transformer 的 strided 和 fixed 图案怎么保证两层之内任意两个位置都能连上？Longformer 的滑窗、膨胀窗、全局 token 各管什么？推理时用滑窗只留最近的 KV，为什么一旦挤掉开头几个 token 困惑度就爆炸，留 4 个就好了？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/33-flashattention.html">第 33 章 FlashAttention</a> · 下一章：<a href="../lessons/35-ring-attention.html">第 35 章 Ring Attention</a><br />
+对应原文：Sparse Transformer（Child 等 2019）<code>transformer-deep-dive/materials/text/papers/sparse-transformer-1904.10509.txt</code> §4.2 L166–L190（分解注意力：p 步之内任意 j ≤ i 都有一条路径；计算降到 <span class="arithmatex">\(O(n\sqrt[p]{n})\)</span>）、§4.3 L190–L240（strided：<span class="arithmatex">\(A^{(1)}\)</span> = 前 l 个、<span class="arithmatex">\(A^{(2)}\)</span> = 相差 l 的整数倍，l 取 ≈ √n；文本没有周期结构时改用 fixed：同块 + 每块最后 c 个汇总位，例子 l = 128、c = 8）；Longformer（Beltagy 等 2020）<code>longformer-2004.05150.txt</code> §3.1 L169–L235（滑窗 w，l 层感受野 l × w；膨胀窗，感受野 l × d × w；不同头用不同膨胀；全局注意力对称：全局 token 看所有人、所有人也看它）、§4.1 L252–L279（自回归语言模型：底层窗口小、高层窗口大，高层只在 2 个头上加少量膨胀）；StreamingLLM（Xiao 等 2023）<code>llm-full-stack/materials/text/papers/streamingllm-2309.17453.txt</code> §3.1 L236–L330（文本长度超过 cache 时困惑度飙升；去掉开头 token 的 KV 会去掉 softmax 分母的一大块；把开头 4 个换成换行符也能恢复，说明是位置不是语义；Table 1：Llama-2-13B 0 + 1024 PPL 5158.07、4 + 1020 PPL 5.40、4 个“\n” + 1020 PPL 5.60；Table 2：1–2 个 sink 不够，4 个基本够）<br />
+本章缩写：w = window size（窗口大小）；l = stride（步长 / 块长）；c = Sparse Transformer fixed 图案里每块的汇总位数；d（本章）= dilation（膨胀间隔），注意和 head 维度 d 区分；global token（全局 token）；sink token（汇点 token：被大量注意力“倒进去”的位置，第 19 章）；PPL = perplexity（困惑度）；KV = Key / Value；x + y = StreamingLLM 的 cache 配置：留开头 x 个 + 最近 y 个。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="sparse-transformer2026-11-30">第一步：Sparse Transformer：两层之内连通任意位置（2026-11-30）</h3>
+<p><strong>类比：城市公交。</strong> 不可能每两个车站之间都有直达线；修“环线（附近几站）+ 快线（每隔 l 站停一次）”，任意两站最多换乘一次就到。</p>
+<p>全注意力每个位置看前面所有位置，N² 个格子。Sparse Transformer §4.2（L166–L190）要求：每个头只看一部分，但<strong>p 步之内</strong>（p 层或 p 个头叠起来），任意 j ≤ i 都要有一条路径能把信息传过去。两种 p = 2 的图案（§4.3）：</p>
+<ul>
+<li><strong>strided</strong>（L190–L199）：头 1 看前 l 个（环线），头 2 看和自己相差 l 整数倍的位置（快线）。l 取 ≈ √N，每行只看 ≈ 2√N 个。适合有周期结构的数据（图像的行、音乐的拍子）；</li>
+<li><strong>fixed</strong>（L207–L235）：文本没有周期，strided 的快线落点和内容无关。改成：头 1 看同一块（长 l）里的位置，头 2 看每块的最后 c 个“汇总位”；汇总位把块里的信息收集起来，传给后面所有块。例子：l = 128、c = 8 时，位置 &gt; 128 的都能看 120–128（L223–L226）。</li>
+</ul>
+<p><strong>数字演示</strong>（N = 64，和因果全注意力比“非零格占比”，以及两层叠起来后能连通的 (i ≥ j) 对占比）：</p>
+<table>
+<thead>
+<tr>
+<th>图案</th>
+<th>非零格占比</th>
+<th>两层后连通</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>滑窗 w = 8</td>
+<td>0.233</td>
+<td>0.411</td>
+</tr>
+<tr>
+<td>strided l = 8</td>
+<td>0.340</td>
+<td><strong>1.000</strong></td>
+</tr>
+<tr>
+<td>fixed l = 8、c = 2</td>
+<td>0.354</td>
+<td><strong>1.000</strong></td>
+</tr>
+<tr>
+<td>膨胀窗 w = 8、间隔 2</td>
+<td>0.219</td>
+<td>0.361</td>
+</tr>
+<tr>
+<td 0>滑窗 w = 8 + 全局</td>
+<td>0.260</td>
+<td>0.435</td>
+</tr>
+</tbody>
+</table>
+<p>strided 和 fixed 用三分之一的格子，两层就能连通所有位置；单纯滑窗两层只能传 2w 远（第 23 章）。N = 16384、l = 128 时，strided 每行 ≈ l + N/l = 256 个，全注意力最多 16384 个。</p>
+<p><img alt="几种稀疏图案" src="../figures/34-sparse-sink-patterns.png" />
+<em>图 34-1 · N = 32 的五种注意力图案（深色 = 能看）：因果全注意力、滑窗、strided、fixed、滑窗 + 全局 token</em></p>
+<p><strong>一句话</strong>：Sparse Transformer 用“附近 + 跳跃”两种头，每行 ≈ 2√N 个格子，两层内任意位置都连得上；文本用 fixed 图案的汇总位代替周期跳跃。</p>
+<h3 id="longformer-token2026-11-30">第二步：Longformer：滑窗、膨胀窗、全局 token（2026-11-30）</h3>
+<p><strong>类比：读长篇报告。</strong> 大部分时候只看上下文几行（滑窗）；有时隔几行扫一眼（膨胀）；标题、问题这种关键位置所有人都要看、它也要看所有人（全局）。</p>
+<p>Longformer §3.1（L169–L235）三件套：</p>
+<ul>
+<li><strong>滑窗</strong>：每个位置看左右 w/2 个，l 层后感受野 l × w（和第 23 章 Mistral 的滑窗是一回事）；</li>
+<li><strong>膨胀滑窗</strong>：窗口里每隔 d 个取一个，覆盖范围 × d，感受野到 l × d × w，“小 d 也能到上万个 token”；不同头用不同膨胀，有的头盯局部、有的头看远处（L205–L212）；</li>
+<li><strong>全局注意力</strong>：少数选定位置（分类任务的 [CLS]、问答任务的问题 token）<strong>对称地</strong>看全部、被全部看（L227–L235）。全局 token 数量和 N 无关，所以总计算还是线性的。</li>
+</ul>
+<p>自回归语言模型（§4.1，L252–L279）：底层用小窗口抓局部，高层窗口逐渐加大；底层不用膨胀，高层只在 2 个头上加少量膨胀。</p>
+<p><strong>一句话</strong>：Longformer = 滑窗（局部）+ 膨胀（远处）+ 少数全局 token（汇总），复杂度对 N 线性。</p>
+<h3 id="sink2026-11-30">第三步：滑窗推理为什么必须留 sink（2026-11-30）</h3>
+<p><strong>类比：开会时大家习惯把“没意见”的那票都投给主持人。</strong> 主持人突然离场，这些票只好分给其他人，每个人的票数都被抬高了，投票结果完全变样。</p>
+<p>第 19 章讲过 attention sink：训练好的模型会把大量注意力分给开头几个 token。StreamingLLM §3.1（L236–L330）在推理时发现它的后果：</p>
+<ul>
+<li><strong>滑窗推理</strong>（只留最近 L 个 token 的 KV）一旦文本长过 cache、开头 token 被挤出去，困惑度立刻飙升（L242–L245）；</li>
+<li>原因（L246–L256）：除了最底下两层，模型在所有层、所有头都盯着开头 token；去掉它们的 KV，就去掉了 softmax 分母里很大的一块，所有剩下的权重都被抬高，分布整个偏了；</li>
+<li>是<strong>位置</strong>不是语义（L262–L271）：把开头 4 个 token 换成换行符“\n”，困惑度一样能恢复；</li>
+<li>为什么是开头（L297–L302）：自回归训练里，开头的 token 被后面所有位置看见，最容易被训练成“垃圾桶”。</li>
+</ul>
+<p><strong>数字演示</strong>（玩具：1024 个分数，第 0 个是 6、其余在 0 附近）：第 0 个 token 拿走 0.264 的注意力；挤掉它，其余 token 的权重总和从 0.736 被抬到 1，每个放大 1.36 倍。</p>
+<p>论文 Table 1、Table 2：</p>
+<table>
+<thead>
+<tr>
+<th>cache 配置</th>
+<th>模型</th>
+<th>PPL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 + 1024（纯滑窗）</td>
+<td>Llama-2-13B</td>
+<td>5158.07</td>
+</tr>
+<tr>
+<td>4 + 1020（留 4 个开头）</td>
+<td>Llama-2-13B</td>
+<td>5.40</td>
+</tr>
+<tr>
+<td>4 个“\n” + 1020</td>
+<td>Llama-2-13B</td>
+<td>5.60</td>
+</tr>
+<tr>
+<td>0 + 4096 / 1 + 4095 / 4 + 4092</td>
+<td>Llama-2-7B</td>
+<td>3359.95 / 11.88 / 9.59</td>
+</tr>
+</tbody>
+</table>
+<p>留 1–2 个不够，4 个基本够；论文认为是因为训练时开头 token 不统一，模型学会了用好几个开头位置当 sink（L302–L314）。§3.3 提出训练时在每个样本开头放一个专门的可学习 sink token，§4.2 的实验里推理时只留它一个就够。</p>
+<p><img alt="去掉 sink 后权重被抬高" src="../figures/34-sparse-sink-window.png" />
+<em>图 34-2 · 16 个 token 的玩具例子。左：完整 cache，开头 token 拿走一大块注意力（深色）；中：纯滑窗挤掉开头，剩下的权重全被抬高；右：StreamingLLM 留住开头 4 个 + 最近窗口</em></p>
+<p><strong>场景代码</strong>：Hugging Face transformers 的 <code>SinkCache</code>（StreamingLLM 的实现；接口随版本变化，示意，这段没跑过）：</p>
+<pre><code class="language-python">from transformers import AutoModelForCausalLM, SinkCache
+cache = SinkCache(window_length=1024, num_sink_tokens=4)   # 4 + 1020
+out = model.generate(**inputs, past_key_values=cache, max_new_tokens=4096)
+</code></pre>
+<p><strong>一句话</strong>：模型把多余的注意力倒给开头几个 token；滑窗推理挤掉它们，分母少了一大块，分布崩掉；留住 4 个 sink + 最近窗口就能无限长地生成。</p>
+<h3 id="sink">动画演示：去掉 sink 会怎样</h3>
+<p><img alt="稀疏图案与 sink" src="../animations/34-sparse-sink.gif" /></p>
+<p>可交互版：<a href="../animations/34-sparse-sink.html">animations/34-sparse-sink.html</a>（单选：图案；滑块：生成到第几个 token、留几个 sink）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>上半是注意力图案（第一步、第二步），切换图案看哪些格子是深色；</li>
+<li>下半是滑窗推理：一行 token 往右走，cache 里只留最近的窗口；</li>
+<li>sink 设为 0 时，开头 token 被挤掉的那一刻，右边的权重柱子全部被抬高；设为 4 时柱子保持稳定（第三步）。</li>
+</ol>
+<h2 id="_2">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：N = 4096，strided 图案取 l = 64，每行大约看多少个位置？和全注意力每行最多 4096 个比，是几分之一？</p>
+<p><strong>题 2</strong>（第二步）：Longformer 12 层、窗口 w = 512、膨胀 d = 2，顶层的感受野大约多大？</p>
+<p><strong>题 3</strong>（第三步）：一个分数 [5, 0, 0, 0, 0]（5 是开头 token），算 softmax；挤掉开头后剩下 4 个各是多少？放大了几倍？</p>
+<h2 id="_3">口诀</h2>
+<blockquote>
+<p>环线加快线，两层就通：strided 隔 l 跳，fixed 靠每块的汇总位。<br />
+Longformer 三件套：滑窗看近处，膨胀看远处，全局 token 人人看、看人人。<br />
+开头几个是 sink，多余的注意力都倒给它；滑窗挤掉它，分母缺一块，权重全被抬高。留四个就好。</p>
+</blockquote>
+<h2 id="_4">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B70–B71</a>（B70 strided / fixed / Longformer 三种稀疏图案；B71 StreamingLLM：滑窗推理要留 sink）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_5">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_6">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Sparse Transformer（Child 等 2019）</td>
+<td>§4.2–§4.3 L166–L240；Figure 3</td>
+<td>连通性要求、strided / fixed</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§5.4 L309 起</td>
+<td>重算注意力权重省内存（第 32 章的前身）</td>
+</tr>
+<tr>
+<td>★ Longformer（Beltagy 等 2020）</td>
+<td>§3.1 L169–L235、§4.1 L252–L279</td>
+<td>滑窗、膨胀、全局</td>
+</tr>
+<tr>
+<td>★ StreamingLLM（Xiao 等 2023）</td>
+<td>§3.1 L236–L330；Table 1–2</td>
+<td>滑窗推理崩溃的原因</td>
+</tr>
+<tr>
+<td>本书 <a href="../lessons/19-attention-sink.html">第 19 章 attention sink</a>、<a href="../lessons/23-sliding-window.html">第 23 章 滑动窗口</a></td>
+<td>全部</td>
+<td>sink 现象、滑窗的感受野</td>
+</tr>
+<tr>
+<td>《AI Infra》<a href="https://wikieden.github.io/ai-infra-from-constraints/lessons/10-kv-sparse-linear.html">第 10 章 KV 变小 ②</a></td>
+<td>全部</td>
+<td>推理系统里的窗口和稀疏</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_7">数学原理</h3>
+<ul>
+<li><strong>连通性</strong>：把每层的图案看成有向图的邻接矩阵 M，两层后可达 = (M·M) &gt; 0。strided：任意 j ≤ i，先跳 l 的整数倍到 i 附近，再走环线。</li>
+<li><strong>计算量</strong>：每行 ≈ l + N/l，l = √N 时最小，为 2√N；总共 <span class="arithmatex">\(O(N\sqrt N)\)</span>。</li>
+<li><strong>sink 的分母</strong>：<span class="arithmatex">\(\text{softmax}(x)_i = e^{x_i}/(e^{x_1} + \sum_{j\ge2}e^{x_j})\)</span>（StreamingLLM 式 1）；<span class="arithmatex">\(x_1\)</span> 很大时去掉它，其余每个都乘 <span class="arithmatex">\(1/(1 - p_1)\)</span>。</li>
+</ul>
+<h3 id="_8">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(A^{(1)}_i = \{i-l+1, \dots, i\}\)</span>，<span class="arithmatex">\(A^{(2)}_i = \{j: (i-j)\bmod l = 0\}\)</span></td>
+<td>strided</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(A^{(1)}_i = \{j: \lfloor j/l\rfloor = \lfloor i/l\rfloor\}\)</span>，<span class="arithmatex">\(A^{(2)}_i = \{j: j \bmod l \ge l - c\}\)</span></td>
+<td>fixed</td>
+</tr>
+<tr>
+<td>感受野 <span class="arithmatex">\(l\times w\)</span>，膨胀后 <span class="arithmatex">\(l\times d\times w\)</span></td>
+<td>Longformer</td>
+</tr>
+<tr>
+<td>cache = 开头 4 个 + 最近 L − 4 个</td>
+<td>StreamingLLM</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_9">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch34_sparse_patterns.py</code>，配套测试 <code>tests/test_ch34.py</code>，notebook 在 <code>notebooks/ch34_sparse_patterns.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch34_sparse_patterns.py  
+uv run pytest tests/test_ch34.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 图案</td>
+<td>§4.3</td>
+<td><code>strided</code>、<code>fixed</code>、<code>window</code></td>
+<td>占比 0.34、0.354、0.233</td>
+</tr>
+<tr>
+<td>第一步 连通</td>
+<td>(M·M) &gt; 0</td>
+<td><code>reach_two_layers(mask)</code></td>
+<td>strided、fixed 为 1.000</td>
+</tr>
+<tr>
+<td>第二步 Longformer</td>
+<td>§3.1</td>
+<td><code>dilated</code>、<code>with_global</code></td>
+<td>占比 0.219、0.260</td>
+</tr>
+<tr>
+<td>第三步 sink</td>
+<td>式 (1)</td>
+<td><code>sink_softmax()</code></td>
+<td>0.264；放大 1.36 倍</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">(j &lt;= i) &amp; ((i - j &lt; l) | ((i - j) % l == 0))       # strided
+(j &lt;= i) &amp; ((i // l == j // l) | (j % l &gt;= l - c))   # fixed
+(m @ m) &gt; 0                                          # 两层后可达
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>图案用布尔 mask 写，算的还是 N × N</strong>：这只是为了看清图案；真正省计算要靠块稀疏 kernel（FlashAttention 的 block-sparse 版本，论文 §3.3）只算非零块。</li>
+<li><strong>全局 token 在因果模型里只能“被后面看”</strong>：Longformer 的全局是双向对称的（为 BERT 式任务设计）；代码里加了因果 mask，开头的全局 token 也只能看自己，这时它就像一个人为指定的 sink。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 <code>reach_two_layers</code> 改成三层（M·M·M），滑窗 w = 8 的连通占比变成多少？</li>
+<li>把 <code>sink_softmax</code> 里开头 token 的分数从 6 调到 3 和 9，被抬高的倍数怎么变？</li>
+</ul><nav class="pager"><a href="33-flashattention.html">← 第 33 章 · FlashAttention：瓶颈是搬数据，不是算</a><a href="35-ring-attention.html">第 35 章 · Ring Attention：一张卡放不下的序列，切到一圈卡上转着算 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

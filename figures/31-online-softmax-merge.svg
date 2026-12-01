@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="330" viewBox="0 0 860 330">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">分块合并：⊕ 只看每块的 (m, d)</text>
+<text x="16.0" y="320.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">合并时取较大的 m，另一块的 d 乘 e^(m小 − m大)；换合并顺序（块2 ⊕ 块0）⊕ 块1，结果还是 (9, 1.0789)。</text>
+<rect x="40.0" y="60.0" width="160.0" height="70.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="120.0" y="91.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">块 0：[3, 1, 4]</text>
+<text x="120.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">m = 4，d = 1.4177</text>
+<rect x="230.0" y="60.0" width="160.0" height="70.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="310.0" y="91.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">块 1：[1, 5, 9]</text>
+<text x="310.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">m = 9，d = 1.0187</text>
+<rect x="420.0" y="60.0" width="160.0" height="70.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="500.0" y="91.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">块 2：[2, 6]</text>
+<text x="500.0" y="108.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">m = 6，d = 1.0183</text>
+<rect x="140.0" y="190.0" width="200.0" height="60.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="240.0" y="216.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">块0 ⊕ 块1</text>
+<text x="240.0" y="233.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">m = 9，d = 1.0187 + 1.4177·e⁻⁵</text>
+<line x1="153.6" y1="130.0" x2="211.2" y2="190.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="211.2,190.0 202.6,187.2 208.7,181.3" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="290.4" y1="130.0" x2="256.8" y2="190.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="256.8,190.0 257.0,181.0 264.4,185.1" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="560.0" y="190.0" width="260.0" height="60.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="690.0" y="216.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">(块0 ⊕ 块1) ⊕ 块2</text>
+<text x="690.0" y="233.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">m = 9，d = 1.0789</text>
+<line x1="340.0" y1="220.0" x2="560.0" y2="220.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="560.0,220.0 552.1,224.2 552.1,215.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="442.2" y="202.0" width="15.5" height="18.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="450.0" y="215.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#4b5563" text-anchor="middle" font-weight="normal">⊕</text>
+<line x1="500.0" y1="130.0" x2="620.0" y2="190.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="620.0,190.0 611.0,190.2 614.8,182.7" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="690.0" y="95.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#6b7280" text-anchor="middle" font-weight="normal">块 2 的 d 乘 e^(6−9)</text>
+</svg>

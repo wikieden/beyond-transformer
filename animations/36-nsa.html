@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Native Sparse Attention</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 36 章 · 压缩 / 选块 / 滑窗，三路合并</h1>
+<p class="sub">配套讲义：<a href="../lessons/36-nsa.html">第 36 章 · Native Sparse Attention：让模型自己学该看哪几块</a>。48 个 key 分成 8 块（每块 6 个）。① 压缩：每块压成一个摘要 key，算出块分数；② 选块：分数最高的 n 块展开成原始 key；③ 滑窗：最近 w 个。三路一共只看一小部分 key。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="n">选几块 n</label><input type="range" id="n" min="1" max="4" step="1" value="2"><span id="nv">2</span><label for="w">窗口 w</label><input type="range" id="w" min="2" max="12" step="1" value="6"><span id="wv">6</span><label for="nd">针的位置</label><input type="range" id="nd" min="0" max="5" step="1" value="0"><span id="ndv">0</span></div>
+<p class="note">看点：① 红色是“针”：和 query 最相关的那个 key；② 压缩路给针所在的块打了最高分，选块路把这块展开成原始 key；③ 右下角是三路一共读了多少个 key，和全部 48 个比。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['n','w','nd'],F=[[2,6,0],[2,6,1],[2,6,2],[1,6,3],[3,6,3],[3,12,4],[2,4,5]];
+const NP=[9,20,3,31,14,26];
+function render(n,w,nd){const N=48,B=6,nb=8,needle=NP[nd],c=11,x0=30;seed(10+nd);
+ const sc=Array.from({length:nb},(_,b)=>0.3*gauss()+(Math.floor(needle/B)==b?2.5:0)+(b==nb-1?0.8:0));const mx=Math.max(...sc),e=sc.map(v=>Math.exp(v-mx)),s=e.reduce((a,b)=>a+b,0),p=e.map(v=>v/s);
+ const sel=p.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1]);
+ T('全部 key',x0,58,'start','s');for(let i=0;i<N;i++)R(x0+90+i*c,46,c-2,16,i==needle?'var(--bad)':'var(--line)',i==needle?.95:.4);
+ T('① 压缩',x0,108,'start','s');for(let b=0;b<nb;b++){R(x0+90+b*B*c,96,B*c-4,18,'var(--accent)',.12+0.85*p[b]/Math.max(...p));T(p[b].toFixed(2),x0+90+b*B*c+B*c/2-2,110,'middle','s')}
+ T('② 选块',x0,158,'start','s');sel.forEach(b=>{for(let i=0;i<B;i++){const j=b*B+i;R(x0+90+j*c,146,c-2,16,j==needle?'var(--bad)':'var(--warm)',.85)}AR(x0+90+b*B*c+B*c/2,116,x0+90+b*B*c+B*c/2,144,'var(--warm)',1.2)});
+ T('③ 滑窗',x0,208,'start','s');for(let j=N-w;j<N;j++)R(x0+90+j*c,196,c-2,16,j==needle?'var(--bad)':'var(--good)',.85);
+ const tot=nb+n*B+w;frame(400,240,250,70);T(`三路共读 ${nb} + ${n*B} + ${w} = ${tot} 个 key`,410,264,'start','s');T(`全注意力 ${N} 个（${(tot/N*100).toFixed(0)}%）`,410,290,'start','s');
+ cap(sel.includes(Math.floor(needle/B))?`针在第 ${Math.floor(needle/B)} 块：被选块路挑中`:`针在第 ${Math.floor(needle/B)} 块：这次没被选中`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

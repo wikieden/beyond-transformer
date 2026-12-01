@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>线性注意力</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 37 章 · 整张表 vs 一个小状态：两种算法同一个结果</h1>
+<p class="sub">配套讲义：<a href="../lessons/37-linear-attention.html">第 37 章 · 线性注意力：去掉 softmax，Transformer 变成 RNN</a>。φ(x) = elu(x) + 1。并行形式先算 N × N 的 φ(Q)φ(K)ᵀ（因果 mask 后是下三角）再乘 V；循环形式只留 d × d 的状态 S，每来一个 token 加上 φ(k)vᵀ，用 φ(q) 读出。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="t">读到第几个</label><input type="range" id="t" min="0" max="8" step="1" value="0"><span id="tv">0</span><label for="md">算法</label><select id="md"><option value="0">并行（整张表）</option><option value="1">循环（小状态）</option></select></div>
+<p class="note">看点：① 并行模式下左边的表一行行填满下三角；② 循环模式下右边的 3 × 3 状态 S 每步都在累加，颜色越来越深；③ 下面一行是输出的第一维：两种模式数字完全一样；④ 右下的计数：并行的乘加次数按 t² 涨，循环的按 t 涨。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['t','md'],F=[[0,0],[2,0],[4,0],[8,0],[0,1],[2,1],[4,1],[8,1],[8,0]];
+const phi=v=>v>0?v+1:Math.exp(v);
+const DT=memo('lin',()=>{seed(12);const g=()=>Array.from({length:8},()=>Array.from({length:3},()=>gauss()));return{q:g(),k:g(),v:g()}});
+function render(t,md){const {q,k,v}=DT,d=3,N=8,c=20,x0=40,y0=55;const fq=q.map(r=>r.map(phi)),fk=k.map(r=>r.map(phi));
+ const A=fq.map(a=>fk.map(b=>a.reduce((s,x,i)=>s+x*b[i],0)));const out=[];
+ for(let i=0;i<t;i++){let num=0,den=0;for(let j=0;j<=i;j++){num+=A[i][j]*v[j][0];den+=A[i][j]}out.push(num/den)}
+ const amax=Math.max(...A.flat());for(let i=0;i<N;i++)for(let j=0;j<N;j++){const on=md==0&&i<t&&j<=i;R(x0+j*c,y0+i*c,c-1,c-1,on?'var(--accent)':'var(--line)',on?0.25+0.7*A[i][j]/amax:.25)}T('φ(Q)φ(K)ᵀ ⊙ M',x0+80,y0-10,'middle','s');
+ const Sm=[[0,0,0],[0,0,0],[0,0,0]];if(md==1)for(let j=0;j<t;j++)for(let a=0;a<3;a++)for(let b=0;b<3;b++)Sm[a][b]+=fk[j][a]*v[j][b];
+ const sm=Math.max(1,...Sm.flat().map(Math.abs));for(let a=0;a<3;a++)for(let b=0;b<3;b++){const val=Sm[a][b];R(420+b*40,y0+20+a*40,38,38,val>=0?'var(--warm)':'var(--purple)',md==1?0.15+0.8*Math.abs(val)/sm:.15);if(md==1&&t>0)T(val.toFixed(1),439+b*40,y0+44+a*40,'middle','s')}T('状态 S（d × d）',480,y0+8,'middle','s');
+ T('输出第一维：',40,250,'start','s');out.forEach((o,i)=>T(o.toFixed(3),130+i*62,250,'start','s'));
+ const opP=t*(t+1)/2*(2*d),opR=t*2*d*d;T(`乘加次数：并行 ≈ ${opP}（∝ t²），循环 ≈ ${opR}（∝ t）`,40,290,'start','s');
+ cap(`${md==0?'并行':'循环'}形式，读到第 ${t} 个：两种形式输出相同`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

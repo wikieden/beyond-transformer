@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分块注意力</title><link rel="stylesheet" href="anim.css">
+<style>svg text.cap{font-size:15px;font-weight:500}svg text.num{font-size:15px;font-weight:600}svg text.s{font-size:12px}</style></head>
+<body><main>
+<h1>第 32 章 · 分数表一块块算、一块块丢</h1>
+<p class="sub">配套讲义：<a href="../lessons/32-memory-efficient.html">第 32 章 · 分块注意力与重算：整张分数表从来不出现</a>。16 × 16 的分数表按 query 块 × key 块切开。每次只算一块，把它压成每行的 (max, Σe, Σe·v) 合并进累加量，然后丢掉；整张表从不同时存在。</p>
+<div class="panel"><svg id="sv" viewBox="0 0 680 360"></svg></div>
+<div class="row"><button id="play">▶ 播放</button><button id="step">→ 单步</button><button id="reset">↺ 从头开始</button></div>
+<div class="row"><label for="p">进度（块）</label><input type="range" id="p" min="0" max="64" step="1" value="0"><span id="pv">0</span><label for="c">块边长</label><input type="range" id="c" min="2" max="8" step="2" value="4"><span id="cv">4</span></div>
+<p class="note">看点：① 橙色是正在算的一块，灰色是算过已丢掉的；② 右边是当前 query 块第一行的累加量，每来一个 key 块，max 可能变大，Σe 先按新 max 缩放再加；③ 下面的柱子：同时存在的分数只有一块 c²，整张表是 256；块调小，柱子变矮但块数变多。</p>
+</main>
+<script src="anim.js"></script>
+<script>
+const sv=$('sv');
+function R(x,y,w,h,col,op){return el('rect',{x,y,width:Math.max(w,1),height:Math.max(h,1),rx:3,fill:col,opacity:op??.75},sv)}
+function T(s,x,y,a,c){return txt(s,{x,y,'text-anchor':a||'start',class:c||'m'},sv)}
+function C(x,y,r,col,op){return el('circle',{cx:x,cy:y,r,fill:col,opacity:op??.8},sv)}
+function L(x1,y1,x2,y2,col,w,dash){return el('line',{x1,y1,x2,y2,stroke:col,'stroke-width':w||1.5,'stroke-dasharray':dash||''},sv)}
+function P(pts,col,w,dash){return el('polyline',{points:pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:'none',stroke:col,'stroke-width':w||2,'stroke-dasharray':dash||'','stroke-linejoin':'round'},sv)}
+function AR(x1,y1,x2,y2,col,w){L(x1,y1,x2,y2,col,w||1.8);const a=Math.atan2(y2-y1,x2-x1),h=7;el('polygon',{points:[[x2,y2],[x2-h*Math.cos(a-0.45),y2-h*Math.sin(a-0.45)],[x2-h*Math.cos(a+0.45),y2-h*Math.sin(a+0.45)]].map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),fill:col},sv)}
+function cap(s){T(s,340,24,'middle','cap')}
+function PM(x0,y0,w,h,xr,yr){return (x,y)=>[x0+(x-xr[0])/(xr[1]-xr[0])*w,y0+h-(y-yr[0])/(yr[1]-yr[0])*h]}
+function CL(m,x0,y0,w,h){return (a,b)=>{const q=m(a,b);return[Math.min(Math.max(q[0],x0),x0+w),Math.min(Math.max(q[1],y0),y0+h)]}}
+function frame(x0,y0,w,h){el('rect',{x:x0,y:y0,width:w,height:h,fill:'none',stroke:'var(--line)','stroke-width':1},sv)}
+const BETA=[],AB=[];{let a=1;for(let i=0;i<1000;i++){const b=1e-4+(0.02-1e-4)*i/999;BETA.push(b);a*=1-b;AB.push(a)}}
+const abar=t=>t<=0?1:AB[Math.min(Math.round(t),1000)-1];
+function spiral(n,s){seed(s||5);const p=[];for(let i=0;i<n;i++){const th=1.5*Math.PI*(1+2*rnd());p.push([th*Math.cos(th)/10,th*Math.sin(th)/10])}return p}
+function noise(n,s){seed(s||9);const p=[];for(let i=0;i<n;i++)p.push([gauss(),gauss()]);return p}
+const MEMO={};function memo(k,f){if(!(k in MEMO))MEMO[k]=f();return MEMO[k]}
+const GET=ids=>ids.map(i=>{const e=$(i);return e.type==='checkbox'?+e.checked:+e.value});
+function SET(ids,v){ids.forEach((i,k)=>{const e=$(i);if(e.type==='checkbox')e.checked=!!v[k];else e.value=v[k];const o=$(i+'v');if(o)o.textContent=(+v[k]).toString()})}
+const IDS=['p','c'],F=[[0,4],[1,4],[2,4],[3,4],[4,4],[5,4],[8,4],[12,4],[16,4],[4,8],[64,2]];
+const SC=memo('sc',()=>{seed(4);return Array.from({length:16},()=>Array.from({length:16},()=>2*gauss()))});
+function render(p,c){const nb=16/c,tot=nb*nb;p=Math.min(p,tot);const cell=14,x0=40,y0=50;
+ for(let i=0;i<16;i++)for(let j=0;j<16;j++){const bi=Math.floor(i/c)*nb+Math.floor(j/c);R(x0+j*cell,y0+i*cell,cell-1,cell-1,bi==p-1?'var(--warm)':(bi<p-1?'var(--muted)':'var(--line)'),bi==p-1?.9:(bi<p-1?.45:.25))}
+ T('key →',x0+112,y0-8,'middle','s');
+ const cur=p-1,qb=Math.max(0,Math.floor(cur/nb)),row0=qb*c,kdone=p>0?(cur%nb)+1:0;
+ let m=-Infinity,l=0;for(let kb=0;kb<kdone;kb++){const s=SC[row0].slice(kb*c,kb*c+c),bm=Math.max(...s),mn=Math.max(m,bm);l=l*Math.exp(m-mn)+s.reduce((a,v)=>a+Math.exp(v-bm),0)*Math.exp(bm-mn);m=mn}
+ frame(300,50,340,120);T(`query 块 ${qb} 第一行（第 ${row0} 行）的累加量`,310,72,'start','s');T(`已合并 key 块：${kdone} / ${nb}`,310,98,'start','s');T(`max = ${isFinite(m)?m.toFixed(3):'−∞'}`,310,122,'start','m');T(`Σe = ${l.toFixed(4)}`,310,148,'start','m');
+ frame(300,200,340,100);const W=300;R(310,220,W,22,'var(--line)',.5);T('整张表 256 个',315,236,'start','s');R(310,260,W*c*c/256,22,'var(--warm)',.85);T(`同时存在 ${c*c} 个`,315+Math.max(W*c*c/256,0),276,'start','s');
+ cap(p==0?`块边长 ${c}：共 ${tot} 块`:`第 ${p} / ${tot} 块：内存里只有这一块 ${c}×${c}`)}
+let k=0,custom=null;
+function draw(){clear(sv);const v=custom||F[k];SET(IDS,v);render(...v)}
+function reset(){k=0;custom=null;draw()}
+function next(){if(custom!==null){custom=null;draw();return true}if(k>=F.length-1)return false;k++;draw();return true}
+IDS.forEach(i=>{const e=$(i);const f=()=>{ANIM.stop();custom=GET(IDS);draw()};e.oninput=f;e.onchange=f});
+setupPlayer({captureSeed:1,reset,next},1600);
+</script><a href="https://wikieden.github.io/ai-books/" style="position:fixed;right:12px;bottom:12px;z-index:99;padding:4px 10px;border-radius:14px;background:rgba(127,127,127,.18);color:inherit;font:13px/1.6 system-ui,sans-serif;text-decoration:none">← 全部讲义书</a>
+</body></html>

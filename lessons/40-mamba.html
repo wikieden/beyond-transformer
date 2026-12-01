@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 40 章 · Mamba：选择性状态空间模型，输入决定“记多少、忘多少” · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html" class="cur"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="40-mamba">第 40 章 · Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</h1><div class="run"><a class="btn" href="../animations/40-mamba.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch40_mamba.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch40_mamba.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch40_mamba.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：状态空间模型（SSM）是什么，连续的 h′ = Ah + Bx 怎么变成一步步的递推？S4 这类模型为什么能写成卷积、训练很快，却解决不了“选择性复制”？Mamba 让 Δ、B、C 随输入变化，“选择”到底选了什么？为什么说 SSM 的离散化就是 RNN 的门？参数随时间变了就不能用卷积，Mamba 怎么用并行扫描和片上计算把速度拿回来？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/39-gla.html">第 39 章 GLA</a> · 下一章：第 41 章 Mamba-2（待写）<br />
+对应原文：Mamba（Gu &amp; Dao 2023）<code>transformer-deep-dive/materials/text/papers/mamba-2312.00752.txt</code> §2 L106–L222（S4 的四个参数 (Δ, A, B, C)；式 1 连续系统 h′(t) = Ah(t) + Bx(t)、y = Ch；式 2 离散递推 <span class="arithmatex">\(h_t = \bar Ah_{t-1} + \bar Bx_t\)</span>；式 3 卷积形式；式 4 ZOH 离散化 <span class="arithmatex">\(\bar A = \exp(\Delta A)\)</span>、<span class="arithmatex">\(\bar B = (\Delta A)^{-1}(\exp(\Delta A) - I)\Delta B\)</span>）、§3.1 L230–L256（序列建模的核心是把上下文压缩进状态：attention 不压缩所以好但慢，RNN 状态有限所以快但受限于压得好不好；选择性复制、归纳头两个任务；LTI 模型做不了）、§3.2 L257–L310（让 Δ、B、C 成为输入的函数；Algorithm 1 S4 vs Algorithm 2 S6；<span class="arithmatex">\(s_B = \text{Linear}_N\)</span>、<span class="arithmatex">\(s_C = \text{Linear}_N\)</span>、<span class="arithmatex">\(s_\Delta = \text{Broadcast}_D(\text{Linear}_1)\)</span>、<span class="arithmatex">\(\tau_\Delta\)</span> = softplus）、§3.3 L311–L360（不能再用卷积；递推 O(BLDN) FLOPs；只在 SRAM 里展开状态、kernel 融合、并行扫描、反向重算，内存和 FlashAttention 版 Transformer 相当）、§3.4 L361–L377（Mamba 块：H3 + 门控 MLP 合一，扩张 E = 2，每块 3ED² 参数，两块对齐 Transformer 一层 12D²）、§3.5.1 L409–L425（Theorem 1：N = 1、A = −1、B = 1、Δ = softplus(Linear(x)) 时就是 <span class="arithmatex">\(h_t = (1 - g_t)h_{t-1} + g_tx_t\)</span>）、§4.1 L506–L560（选择性复制 Table 1：S4 18.3%、S6 97.0%，H3 + S6 99.7%；归纳头泛化到 100 万长度）；mamba-minimal <code>transformer-deep-dive/materials/code/mamba-minimal/repo/model.py</code> L240–L318（A = −exp(A_log)；Δ、B、C 从 x 投影；softplus；逐步扫描）<br />
+本章缩写：SSM = State Space Model（状态空间模型）；S4 = Structured State Space sequence model（结构化状态空间序列模型）；S6 = S4 + selection（加了选择机制的 S4，即 Mamba 的核心层）；LTI = Linear Time-Invariant（线性时不变：参数不随时间变）；Δ = step size（步长 / 采样间隔）；A、B、C = 状态转移、输入、输出矩阵；<span class="arithmatex">\(\bar A\)</span>、<span class="arithmatex">\(\bar B\)</span> = 离散化后的矩阵；N = 状态维度（每个通道的隐状态大小）；D = 模型通道数；E = expansion factor（扩张倍数）；ZOH = Zero-Order Hold（零阶保持：一个采样间隔内输入不变）；H3 = Hungry Hungry Hippos（一种早期 SSM 架构）；softplus(x) = log(1 + eˣ)。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="ssm2026-11-30">第一步：SSM：一个连续系统离散成递推（2026-11-30）</h3>
+<p><strong>类比：浴缸放水。</strong> 水位 h 每秒按比例漏掉一点（A &lt; 0），水龙头按输入 x 往里加水（B）；你看到的读数是水位乘一个系数（C）。每隔 Δ 秒看一次，就得到一条递推：“上次的水位漏掉一部分 + 这段时间加进来的水”。</p>
+<p>§2（L106–L222）：S4 从一个连续系统出发（式 1）：</p>
+<div class="arithmatex">\[h'(t) = Ah(t) + Bx(t),\qquad y(t) = Ch(t)\]</div>
+<p>每个通道一个 N 维隐状态。按步长 Δ 离散化（ZOH，式 4）：</p>
+<div class="arithmatex">\[\bar A = \exp(\Delta A),\qquad \bar B = (\Delta A)^{-1}(\exp(\Delta A) - I)\cdot\Delta B\]</div>
+<p>得到递推（式 2）：<span class="arithmatex">\(h_t = \bar Ah_{t-1} + \bar Bx_t\)</span>，<span class="arithmatex">\(y_t = Ch_t\)</span>。A 一般取对角、取负（mamba-minimal L259：<code>A = -torch.exp(self.A_log)</code>），所以 <span class="arithmatex">\(\bar A = e^{\Delta A}\in(0, 1)\)</span>：<strong>Δ 越大，旧状态忘得越多、新输入写得越多；Δ 越小，几乎原样保留旧状态。</strong></p>
+<p>S4 的 Δ、A、B、C 都是<strong>固定参数</strong>（LTI），递推可以展开成一个卷积核 <span class="arithmatex">\(\bar K = (C\bar B, C\bar A\bar B, \dots)\)</span>（式 3），训练时用 FFT 卷积并行算，推理时用递推。</p>
+<p><strong>一句话</strong>：SSM 是“漏水的浴缸”：<span class="arithmatex">\(h_t = \bar Ah_{t-1} + \bar Bx_t\)</span>；Δ 控制每一步忘多少、写多少；S4 的参数固定，可以当卷积算。</p>
+<h3 id="bc-2026-11-30">第二步：选择：让 Δ、B、C 随输入变化（2026-11-30）</h3>
+<p><strong>类比：听讲座记笔记。</strong> 固定参数的模型像一台每 5 秒自动拍一张照的相机，不管台上说的是重点还是废话；有选择的模型像一个会判断的人：听到重点就停下来认真记（Δ 大：清空旧的、写进新的），听到“嗯、那个”就当没听见（Δ ≈ 0：笔记原样不动）。</p>
+<p>§3.1（L230–L256）的观点：序列建模的核心是<strong>把上下文压进一个状态</strong>。attention 完全不压缩（KV cache 存全部历史），所以效果好但慢；RNN / SSM 状态大小固定，所以快，但效果取决于压得好不好。固定参数的 LTI 模型压不好：选择性复制任务里，要记的 token 出现的位置是随机的，中间夹着噪声，固定卷积核没法“按内容”挑出它们（L240–L250、Figure 2）。</p>
+<p>§3.2（L257–L310）：让 Δ、B、C 成为输入的函数（Algorithm 2，S6）：</p>
+<ul>
+<li><span class="arithmatex">\(B_t = \text{Linear}_N(x_t)\)</span>、<span class="arithmatex">\(C_t = \text{Linear}_N(x_t)\)</span>：写什么、读什么随内容变；</li>
+<li><span class="arithmatex">\(\Delta_t = \text{softplus}(\text{参数} + \text{Broadcast}_D(\text{Linear}_1(x_t)))\)</span>：<strong>每个 token 自己决定步长</strong>，先投影到 1 维再复制到 D 个通道（一个 token 要被忽略时，所有通道都该忽略它，L421–L425）；</li>
+<li>A 仍是固定参数（只通过 Δ 间接变化）。</li>
+</ul>
+<p>代价：参数随时间变（时变），<strong>不能再写成卷积</strong>（L273–L275）。</p>
+<p><strong>数字演示</strong>（玩具：24 个输入，只有 t = 3、11、18 三个“重要”值 5、−3、2，其余是幅度 0.3 的噪声；N = 1、A = −1、B = C = 1，ZOH）：</p>
+<table>
+<thead>
+<tr>
+<th>t</th>
+<th>输入</th>
+<th>选择性（重要处 Δ = 5，其余 Δ = 0.001）</th>
+<th>固定 Δ = 0.5</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>+5.00</td>
+<td>+4.97</td>
+<td>+2.01</td>
+</tr>
+<tr>
+<td>10</td>
+<td>−0.19（噪声）</td>
+<td>+4.93（记住了 5）</td>
+<td>−0.09（早忘了）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>−3.00</td>
+<td>−2.95</td>
+<td>−1.23</td>
+</tr>
+<tr>
+<td>17</td>
+<td>−0.09（噪声）</td>
+<td>−2.93</td>
+<td>−0.23</td>
+</tr>
+<tr>
+<td>18</td>
+<td>+2.00</td>
+<td>+1.97</td>
+<td>+0.65</td>
+</tr>
+<tr>
+<td>23</td>
+<td>+0.11（噪声）</td>
+<td>+1.96</td>
+<td>+0.12</td>
+</tr>
+</tbody>
+</table>
+<p>选择性的模型在重要 token 处“清空并写入”，在噪声处“原样保持”，一直记着最近一个重要值；固定 Δ 的模型对每个输入一视同仁，重要值写不满、又很快被噪声冲掉。论文 Table 1（L548–L556）：选择性复制上 S4 只有 18.3%，换成 S6 是 97.0%，放进 H3 架构是 99.7%。归纳头任务上，Mamba 在长 256 上训练、能泛化到 100 万长度（L538–L541）。</p>
+<p><img alt="选择性：输入决定记多少" src="../figures/40-mamba-selective.png" />
+<em>图 40-1 · 上：输入序列，三根红柱是要记住的值，其余灰色是噪声；中：每一步的 Δ（选择性模型只在红柱处变大）；下：状态 h。蓝：选择性，像阶梯一样记住最近的重要值；橙：固定 Δ，被噪声冲淡</em></p>
+<p><strong>一句话</strong>：Mamba 让 Δ、B、C 随输入变；Δ 大就清空旧状态写入新输入，Δ 小就无视这个输入，模型能按内容挑出要记的东西。</p>
+<h3 id="rnn-2026-11-30">第三步：离散化就是 RNN 的门（2026-11-30）</h3>
+<p>§3.5.1 Theorem 1（L416–L420）：取最简单的情况，N = 1、A = −1、B = 1、Δ = softplus(Linear(x))，选择性 SSM 就变成</p>
+<div class="arithmatex">\[g_t = \sigma(\text{Linear}(x_t)),\qquad h_t = (1 - g_t)h_{t-1} + g_tx_t\]</div>
+<p>这就是经典门控 RNN（GRU 的更新门）。原因：<span class="arithmatex">\(\bar A = e^{-\Delta}\)</span>、ZOH 的 <span class="arithmatex">\(\bar B = 1 - e^{-\Delta}\)</span>，而 <span class="arithmatex">\(1 - e^{-\text{softplus}(z)} = \sigma(z)\)</span>。Δ 在 SSM 里起的就是 RNN 门的作用（L412–L415）。这也解释了为什么 Δ 用 softplus（保证 Δ &gt; 0）。</p>
+<p><strong>数字演示</strong>（x 恒为 1，从 h = 0 开始，三个 z）：</p>
+<table>
+<thead>
+<tr>
+<th>z</th>
+<th>Δ = softplus(z)</th>
+<th>门 g = σ(z)</th>
+<th>SSM 的 h</th>
+<th>门控 RNN 的 h</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−3</td>
+<td>0.049</td>
+<td>0.047</td>
+<td>0.0474</td>
+<td>0.0474</td>
+</tr>
+<tr>
+<td>0</td>
+<td>0.693</td>
+<td>0.500</td>
+<td>0.5237</td>
+<td>0.5237</td>
+</tr>
+<tr>
+<td>+3</td>
+<td>3.049</td>
+<td>0.953</td>
+<td>0.9774</td>
+<td>0.9774</td>
+</tr>
+</tbody>
+</table>
+<p>两边逐步相同。对照第 39 章：GLA 的门 α 和这里的 <span class="arithmatex">\(\bar A = e^{\Delta A}\)</span> 是同一个角色，GLA 论文 Table 1 也把 Mamba-2 列进了同一张表。</p>
+<p><strong>一句话</strong>：Theorem 1：一维选择性 SSM 就是 <span class="arithmatex">\(h_t = (1-g_t)h_{t-1} + g_tx_t\)</span>，Δ 就是门。</p>
+<h3 id="2026-11-30">第四步：不能卷积了，怎么还快：并行扫描 + 片上计算（2026-11-30）</h3>
+<p><strong>类比：多人接力算账。</strong> 一条长账单 <span class="arithmatex">\(h_t = a_th_{t-1} + b_t\)</span> 看起来必须一笔笔往后算；可是“两笔合成一笔”的规则是有结合律的，可以先两两合并、再四四合并……像淘汰赛一样，log 轮就算完。</p>
+<p>§3.3（L311–L360）三招：</p>
+<ol>
+<li><strong>并行扫描</strong>：<span class="arithmatex">\(h_t = a_th_{t-1} + b_t\)</span> 虽然是递推，合并规则 <span class="arithmatex">\((a_1, b_1)\oplus(a_2, b_2) = (a_1a_2,\ a_2b_1 + b_2)\)</span> 满足结合律，可以用并行前缀扫描（Blelloch 1990），L 步的递推 log₂L 轮做完（L351–L353）。和第 31 章 online softmax 的 ⊕ 是同一个道理；</li>
+<li><strong>只在 SRAM 里展开状态</strong>：时变的 <span class="arithmatex">\(\bar A\)</span>、<span class="arithmatex">\(\bar B\)</span> 是 (B, L, D, N) 大小，比输入大 N 倍（N 常取 16）。Mamba 不在 HBM 里准备它们，而是把 Δ、A、B、C 读进 SRAM，在片上离散化、扫描，只把 (B, L, D) 的输出写回 HBM（L343–L350）；</li>
+<li><strong>反向重算</strong>：中间状态不存，反向时重新从 HBM 读输入、在 SRAM 里重算（L354–L358），内存和用 FlashAttention 的 Transformer 相当。</li>
+</ol>
+<p>§3.4（L361–L377）把 H3 块和门控 MLP 合成一个 Mamba 块，统一堆叠：扩张 E = 2，每块参数 ≈ 3ED²（输入投影 2ED²、输出投影 ED²），两个 Mamba 块 = 12D²，和 Transformer 一层（attention 4D² + MLP 8D²）对齐。推理时没有 KV cache，吞吐比 Transformer 高 5 倍（摘要）。</p>
+<p><strong>数字演示</strong>：</p>
+<ul>
+<li>L = 16 的递推，逐步算和并行扫描最大误差 4.4 × 10⁻¹⁶，并行扫描只要 4 轮（log₂16）；</li>
+<li>D = 1024：一个 Mamba 块 6.3M 参数，两块 12.6M，Transformer 一层 12D² = 12.6M。</li>
+</ul>
+<p><img alt="并行扫描" src="../figures/40-mamba-scan.png" />
+<em>图 40-2 · 8 步递推的并行扫描：第 1 轮每个位置和左边相邻 1 个合并，第 2 轮和左边第 2 个合并，第 3 轮和左边第 4 个合并；3 轮后每个位置都得到从头开始的结果</em></p>
+<p><strong>场景代码</strong>：mamba-minimal 的 <code>selective_scan</code>（model.py L309–L318，PyTorch 逐步扫描，读得懂的参考实现；官方 CUDA kernel 在 mamba_ssm 里）：</p>
+<pre><code class="language-python">deltaA = torch.exp(einsum(delta, A, 'b l d_in, d_in n -&gt; b l d_in n'))
+deltaB_u = einsum(delta, B, u, 'b l d_in, b l n, b l d_in -&gt; b l d_in n')   # 简化的 B̄ ≈ ΔB
+x = torch.zeros((b, d_in, n), device=deltaA.device)
+for i in range(l):
+    x = deltaA[:, i] * x + deltaB_u[:, i]
+    y = einsum(x, C[:, i, :], 'b d_in n, b n -&gt; b d_in')
+</code></pre>
+<p><strong>一句话</strong>：时变参数不能卷积，就用结合律做并行扫描；时变状态只在 SRAM 里展开、反向重算；两个 Mamba 块的参数等于 Transformer 一层。</p>
+<h3 id="_2">动画演示：输入决定“记多少、忘多少”</h3>
+<p><img alt="Mamba" src="../animations/40-mamba.gif" /></p>
+<p>可交互版：<a href="../animations/40-mamba.html">animations/40-mamba.html</a>（滑块：进度、固定 Δ 的大小；勾选框：选择性）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>最上面是输入，红柱是要记的值，灰柱是噪声；</li>
+<li>中间一排小格是每一步的 Δ：选择性模式下只有红柱处是深色（第二步）；</li>
+<li>最下面是状态 h 的曲线：选择性模式是一级级的台阶；勾掉“选择性”换成固定 Δ，曲线跟着噪声抖、台阶立不起来；</li>
+<li>把固定 Δ 调大调小：大了记得快忘得也快，小了写不进去，怎么调都比不过选择性。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：A = −2、Δ = 0.1，ZOH 下（N = 1、B = 1）<span class="arithmatex">\(\bar A\)</span> 和 <span class="arithmatex">\(\bar B\)</span> 各是多少？</p>
+<p><strong>题 2</strong>（第二步）：如果只让 Δ 随输入变、B 和 C 固定，选择性复制还能做吗？反过来只让 B 变、Δ 固定呢？说说理由。</p>
+<p><strong>题 3</strong>（第三步）：用 Theorem 1 的写法，z = 1 时门 g 是多少？h_{t−1} = 2、x_t = 0 时 h_t 是多少？</p>
+<p><strong>题 4</strong>（第四步）：L = 1024 的递推，并行扫描要几轮？batch 1、L = 4096、D = 2048、N = 16、fp32，如果在 HBM 里展开 <span class="arithmatex">\(\bar A\)</span>，要多少 GB？</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>漏水的浴缸：旧水漏掉一部分，新水按输入加进来；Δ 管漏多少、加多少。<br />
+固定参数能卷积，却不会挑；让 Δ、B、C 随输入变，重点清空写入，废话原样保留。<br />
+一维选择性 SSM 就是门控 RNN：Δ 就是门。<br />
+不能卷积就并行扫描，大状态只在片上展开，反向重算；两块 Mamba 等于一层 Transformer。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B78–B79</a>（B78 选择机制：Δ、B、C 随输入变；B79 Theorem 1 与并行扫描）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Mamba（Gu &amp; Dao 2023）</td>
+<td>§2–§3.5 L106–L470</td>
+<td>SSM、选择、硬件算法、架构</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§4.1 L506–L600；附录 D</td>
+<td>合成任务；fused kernel 细节</td>
+</tr>
+<tr>
+<td>★ mamba-minimal</td>
+<td><code>transformer-deep-dive/materials/code/mamba-minimal/repo/model.py</code> L144–L318</td>
+<td>一个文件读懂 Mamba 块</td>
+</tr>
+<tr>
+<td>The Annotated S4（Rush &amp; Karamcheti）</td>
+<td>全部</td>
+<td>S4 的卷积形式、HiPPO 初始化</td>
+</tr>
+<tr>
+<td>Blelloch 1990《Prefix Sums and Their Applications》</td>
+<td>§1–§2</td>
+<td>并行扫描</td>
+</tr>
+<tr>
+<td>《数学与实验统计》<a href="https://wikieden.github.io/math-and-eval-stats/lessons/48-efficient-attention.html">第 48 章 高效注意力</a></td>
+<td>第五步</td>
+<td>SSM 并行扫描的数学</td>
+</tr>
+<tr>
+<td>本书 <a href="../lessons/39-gla.html">第 39 章 GLA</a></td>
+<td>第一步 Table 1</td>
+<td>门控线性注意力的统一写法</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>ZOH 离散化</strong>：一个间隔内输入恒定，解 <span class="arithmatex">\(h' = Ah + Bx\)</span> 得 <span class="arithmatex">\(h(t+\Delta) = e^{\Delta A}h(t) + A^{-1}(e^{\Delta A} - I)Bx\)</span>。</li>
+<li><strong>softplus 与 sigmoid</strong>：<span class="arithmatex">\(1 - e^{-\log(1+e^z)} = 1 - \frac{1}{1+e^z} = \sigma(z)\)</span>。</li>
+<li><strong>扫描的结合律</strong>：两步 <span class="arithmatex">\(h_2 = a_2(a_1h_0 + b_1) + b_2 = (a_1a_2)h_0 + (a_2b_1 + b_2)\)</span>，所以 (a, b) 对按 ⊕ 合并；结合律成立，可以任意加括号。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(h'(t) = Ah(t) + Bx(t),\ y = Ch\)</span></td>
+<td>连续 SSM（式 1）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(\bar A = e^{\Delta A},\ \bar B = (\Delta A)^{-1}(e^{\Delta A} - I)\Delta B\)</span></td>
+<td>ZOH（式 4）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(h_t = \bar Ah_{t-1} + \bar Bx_t,\ y_t = Ch_t\)</span></td>
+<td>离散递推（式 2）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(B_t = \text{Linear}_N(x_t),\ C_t = \text{Linear}_N(x_t),\ \Delta_t = \text{softplus}(\cdot)\)</span></td>
+<td>选择（Algorithm 2）</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(h_t = (1 - g_t)h_{t-1} + g_tx_t,\ g_t = \sigma(\text{Linear}(x_t))\)</span></td>
+<td>Theorem 1</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\((a_1, b_1)\oplus(a_2, b_2) = (a_1a_2,\ a_2b_1 + b_2)\)</span></td>
+<td>扫描算子</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch40_mamba.py</code>，配套测试 <code>tests/test_ch40.py</code>，notebook 在 <code>notebooks/ch40_mamba.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch40_mamba.py  
+uv run pytest tests/test_ch40.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第二步 选择性复制</td>
+<td>Algorithm 2</td>
+<td><code>selective_copy()</code>、<code>selective_scan(..., zoh=True)</code></td>
+<td>t = 10：4.93 vs −0.09</td>
+</tr>
+<tr>
+<td>第三步 Theorem 1</td>
+<td>式 (5)</td>
+<td><code>theorem1(z, x)</code></td>
+<td>两边都是 0.0474 / 0.5237 / 0.9774</td>
+</tr>
+<tr>
+<td>第四步 并行扫描</td>
+<td>结合律</td>
+<td><code>scan_op</code>、<code>parallel_scan(a, b)</code></td>
+<td>4 轮，误差 4.4e-16</td>
+</tr>
+<tr>
+<td>第四步 参数</td>
+<td>§3.4</td>
+<td><code>block_params(d)</code></td>
+<td>两块 12.6M = 12D²</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">da = np.exp(delta[t][:, None] * a)                        # Ā = exp(ΔA)
+dbu = (da - 1) / a * b[t][None, :] * u[t][:, None]        # ZOH 的 B̄x（A 对角，逐元素除）
+h = da * h + dbu; ys.append(h @ c[t])
+return a1 * a2, a2 * b1 + b2                              # 扫描算子
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>mamba-minimal 用的是简化的 B̄ ≈ ΔB</strong>：小 Δ 时 <span class="arithmatex">\((e^{\Delta A} - 1)/A\approx\Delta\)</span>，两者差不多；可选择性复制里重要 token 处 Δ = 5，简化版会把写入放大 5 倍（状态变成 25 而不是 5），所以本章代码用 ZOH 写了 <code>zoh=True</code> 一支。官方实现也用简化版，因为 B 是学出来的，倍数会被吸收掉。</li>
+<li><strong>噪声处 Δ 取 0.001 而不是 0</strong>：Δ = 0 时 softplus 达不到（永远 &gt; 0），模型只能把它学得很小；所以“原样保持”其实是“几乎原样”，噪声还是会渗进来一点点（表里 4.97 → 4.93）。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把固定 Δ 从 0.5 改成 5 和 0.05，固定参数的模型在 t = 10 处记得住 5 吗？代价是什么？</li>
+<li>把 <code>parallel_scan</code> 的输入换成 a 全是 1（不衰减），扫描结果是什么？对应到哪一章的模型？</li>
+</ul><nav class="pager"><a href="39-gla.html">← 第 39 章 · GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="44-vit.html">第 44 章 · ViT：把图片切成小块，当成一句话 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

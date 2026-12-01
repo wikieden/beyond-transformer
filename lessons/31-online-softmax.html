@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 31 章 · online softmax：分数一块一块到，最大值和分母边走边更新 · 超越 Transformer</title>
+<script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
+<style>:root{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa;--fs:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}}
+:root[data-theme="light"]{--bg:#fbfbfa;--fg:#1f2328;--mute:#5d6470;--line:#e3e5e8;--card:#fff;--acc:#2f6fdf;--code:#f2f3f5;--quote:#f4f6fa}
+:root[data-theme="dark"]{--bg:#15181d;--fg:#e4e7ec;--mute:#9aa3b2;--line:#2c323b;--card:#1c2026;--acc:#7aa7ff;--code:#22272f;--quote:#1b2029}
+:root[data-theme="sepia"]{--bg:#f6efe1;--fg:#3b3127;--mute:#7a6a58;--line:#e2d6bf;--card:#fbf6ec;--acc:#a0522d;--code:#ece2cd;--quote:#efe5d2}
+:root[data-theme="green"]{--bg:#e3eddf;--fg:#22301f;--mute:#566650;--line:#c9d8c3;--card:#eef5eb;--acc:#2e7d4f;--code:#d6e4d0;--quote:#dae7d5}
+:root[data-theme="navy"]{--bg:#0f1a2b;--fg:#dde6f3;--mute:#93a4bd;--line:#23324a;--card:#15233a;--acc:#6cc4ff;--code:#1a2a44;--quote:#16243b}
+:root[data-fs="s"]{--fs:15px}
+:root[data-fs="m"]{--fs:16px}
+:root[data-fs="l"]{--fs:18px}
+:root[data-fs="xl"]{--fs:20px}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:var(--fs)/1.75 -apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif}
+a{color:var(--acc)}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .in{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap;font-size:14px}
+header.top .brand{font-weight:600;color:var(--fg);text-decoration:none;margin-right:auto}
+header.top a{text-decoration:none}
+.prefs{display:inline-flex;gap:4px;align-items:center}
+.prefs button,.prefs select,#nav-toggle{font:inherit;font-size:13px;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+main{max-width:860px;margin:0 auto;padding:24px 16px 72px;overflow-wrap:anywhere}
+h1{font-size:1.75em;line-height:1.35;margin:8px 0 16px} h2{font-size:1.375em;margin:40px 0 12px;padding-top:8px;border-top:1px solid var(--line)} h3{font-size:1.125em;margin:28px 0 8px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1180px;margin:0 auto}
+.layout main{margin:0;max-width:880px}
+nav.side{position:sticky;top:49px;align-self:start;max-height:calc(100vh - 49px);overflow-y:auto;padding:20px 8px 40px 16px;border-right:1px solid var(--line);font-size:14px;line-height:1.5}
+nav.side .h{font-weight:600;color:var(--mute);margin:4px 8px 8px;font-size:13px}
+nav.side a{display:block;padding:5px 8px;border-radius:6px;color:var(--fg);text-decoration:none}
+nav.side a:hover{background:var(--code)} nav.side a.cur{background:var(--quote);color:var(--acc);font-weight:600}
+nav.side a .n{color:var(--mute);margin-right:6px;font-variant-numeric:tabular-nums}
+#nav-toggle{display:none}
+@media (max-width:960px){.layout{display:block} nav.side{display:none;position:fixed;z-index:6;top:49px;left:0;bottom:0;width:min(300px,85vw);max-height:none;background:var(--bg);box-shadow:2px 0 12px rgba(0,0,0,.2)} nav.side.open{display:block} #nav-toggle{display:inline-block}}
+.run{display:flex;flex-wrap:wrap;align-items:center;gap:4px 0;margin:4px 0 12px}
+.run details{flex-basis:100%;margin:6px 0 0;font-size:.94em}
+img{max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line);background:#fff}
+blockquote{margin:16px 0;padding:10px 16px;background:var(--quote);border-left:3px solid var(--acc);border-radius:4px;color:var(--mute)}
+blockquote p{margin:4px 0}
+code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto} pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;margin:12px 0;font-size:.94em}
+th,td{border:1px solid var(--line);padding:6px 10px;vertical-align:top} th{background:var(--code)}
+details{border:1px solid var(--line);border-radius:8px;padding:6px 12px;margin:8px 0;background:var(--card)}
+details[open]{padding-bottom:10px} summary{cursor:pointer;color:var(--acc);font-weight:500}
+mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%}
+.btn{display:inline-block;margin:4px 8px 4px 0;padding:6px 14px;border:1px solid var(--acc);border-radius:999px;text-decoration:none;font-size:14px}
+.pager{display:flex;justify-content:space-between;gap:12px;margin-top:48px;padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin:16px 0}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:inherit;text-decoration:none}
+.card:hover{border-color:var(--acc)} .card img{border:0;border-bottom:1px solid var(--line);border-radius:0;aspect-ratio:16/10;object-fit:contain;width:100%}
+.card .no{color:var(--mute);font-size:13px;padding:8px 12px 0} .card .t{padding:0 12px 12px;font-weight:500;line-height:1.5}
+.lead{font-size:1.06em;color:var(--mute)}
+footer{max-width:860px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+</style>
+<script>window.MathJax={tex:{inlineMath:[["\\(","\\)"]],displayMath:[["\\[","\\]"],["$$","$$"]],processEscapes:true,processEnvironments:true}};</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js"></script>
+</head><body>
+<header class="top"><div class="in">
+<button type="button" id="nav-toggle" aria-label="打开章节列表">☰ 章节</button><a class="brand" href="../index.html">超越 Transformer</a>
+<a href="../lessons/index.html">讲义目录</a>
+<a href="../animations/index.html">动画</a>
+<a href="../review.html">复习卡片</a>
+<a href="../lessons/appendix-glossary.html">缩写表</a>
+<a href="https://wikieden.github.io/ai-books/glossary.html">全局词汇</a>
+<a href="https://wikieden.github.io/ai-books/">← 全部讲义书</a>
+<span class="prefs" title="字号与主题"><button type="button" data-fs-step="-1" aria-label="字号变小">A−</button><button type="button" data-fs-step="1" aria-label="字号变大">A+</button><select id="ab-theme" aria-label="主题色"><option value="">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option><option value="sepia">米黄护眼</option><option value="green">豆沙绿护眼</option><option value="navy">夜蓝</option></select></span>
+</div></header>
+<div class="layout"><nav class="side" aria-label="章节"><div class="h">超越 Transformer</div><a href="index.html">讲义目录</a><a href="01-cross-entropy.html"><span class="n">1</span>交叉熵 loss：模型猜错了多少，怎么量</a><a href="02-backprop.html"><span class="n">2</span>梯度与反向传播：“往猜得更对的方向挪”到底怎么算</a><a href="03-optimizers.html"><span class="n">3</span>优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪</a><a href="04-lr-schedule.html"><span class="n">4</span>学习率调度与梯度裁剪：步子怎么排、梯度太大怎么办</a><a href="05-training-loop.html"><span class="n">5</span>一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线</a><a href="06-bahdanau.html"><span class="n">6</span>attention 的起源：Bahdanau 的加性打分 vs 点积打分</a><a href="07-formal-algorithms.html"><span class="n">7</span>把 Transformer 写成伪代码：和前作章节、a1 的函数一一对上</a><a href="08-flops.html"><span class="n">8</span>数 FLOPs：训练 ≈ 6 × 参数 × token 数从哪来，注意力什么时候不能忽略</a><a href="09-bert.html"><span class="n">9</span>encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only</a><a href="10-induction-heads.html"><span class="n">10</span>残差流与 induction head：模型怎么学会“照着前面抄”</a><a href="11-annotated-transformer.html"><span class="n">11</span>读原版源码：The Annotated Transformer 里藏着哪些和论文不一样的地方</a><a href="12-pre-ln.html"><span class="n">12</span>Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</a><a href="13-rmsnorm.html"><span class="n">13</span>RMSNorm：不减平均值行不行，省在哪</a><a href="14-swiglu.html"><span class="n">14</span>SwiGLU：门控为什么有用，8/3 怎么保住参数量</a><a href="15-rope.html"><span class="n">15</span>RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度</a><a href="16-alibi-nope.html"><span class="n">16</span>ALiBi 与 NoPE：不加位置编码行不行</a><a href="17-long-context.html"><span class="n">17</span>长文本外推：PI → NTK-aware → YaRN</a><a href="18-stability.html"><span class="n">18</span>训练稳定性：注意力 logit 越涨越大、输出 logit 发散；QK-norm 和 z-loss 各治什么</a><a href="19-attention-sink.html"><span class="n">19</span>巨大激活与 attention sink：为什么大家都盯着第一个词</a><a href="20-mup-deepnorm.html"><span class="n">20</span>μP 与 DeepNorm：换宽度为什么要换学习率，很深的 Post-LN 能不能救</a><a href="21-llama.html"><span class="n">21</span>LLaMA 配方：Pre-norm + RMSNorm + SwiGLU + RoPE 怎么拼到一起</a><a href="22-kv-cache-gqa.html"><span class="n">22</span>KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小</a><a href="23-sliding-window.html"><span class="n">23</span>滑动窗口：每层只看前 W 个词，叠起来为什么能看得很远</a><a href="24-configs.html"><span class="n">24</span>大厂怎么选配置：LLaMA 3 的缩放律选型、长上下文续训、Qwen3 的 QK-norm</a><a href="25-mla.html"><span class="n">25</span>MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</a><a href="26-nanochat.html"><span class="n">26</span>读源码：nanoGPT 和 nanochat 逐项对比</a><a href="27-moe-router.html"><span class="n">27</span>MoE：很多个 FFN 专家，每个词只走其中几个</a><a href="28-load-balance.html"><span class="n">28</span>负载均衡：专家忙闲不均怎么办（Switch 的 top-1、容量系数、均衡 loss）</a><a href="29-router-zloss-mixtral.html"><span class="n">29</span>router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样</a><a href="30-deepseekmoe.html"><span class="n">30</span>DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="31-online-softmax.html" class="cur"><span class="n">31</span>online softmax：分数一块一块到，最大值和分母边走边更新</a><a href="32-memory-efficient.html"><span class="n">32</span>分块注意力与重算：整张分数表从来不出现</a><a href="33-flashattention.html"><span class="n">33</span>FlashAttention：瓶颈是搬数据，不是算</a><a href="34-sparse-sink.html"><span class="n">34</span>固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token</a><a href="35-ring-attention.html"><span class="n">35</span>Ring Attention：一张卡放不下的序列，切到一圈卡上转着算</a><a href="36-nsa.html"><span class="n">36</span>Native Sparse Attention：让模型自己学该看哪几块</a><a href="37-linear-attention.html"><span class="n">37</span>线性注意力：去掉 softmax，Transformer 变成 RNN</a><a href="38-retnet.html"><span class="n">38</span>RetNet：并行、循环、分块，三种算法算同一个东西</a><a href="39-gla.html"><span class="n">39</span>GLA：会遗忘的线性注意力，以及分块为什么又省显存又快</a><a href="40-mamba.html"><span class="n">40</span>Mamba：选择性状态空间模型，输入决定“记多少、忘多少”</a><a href="44-vit.html"><span class="n">44</span>ViT：把图片切成小块，当成一句话</a><a href="45-swin-vivit.html"><span class="n">45</span>Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴</a><a href="46-clip-siglip.html"><span class="n">46</span>CLIP 与 SigLIP：图和文字配不配，用点积打分</a><a href="47-mae-dino.html"><span class="n">47</span>MAE 与 DINO：不要标签也能学会看图</a><a href="48-ddpm.html"><span class="n">48</span>DDPM：一步步加噪声，再学着一步步去噪</a><a href="49-latent-diffusion-flow.html"><span class="n">49</span>Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步</a><a href="50-dit-mmdit.html"><span class="n">50</span>DiT 与 MM-DiT：用 Transformer 当扩散的主干</a><a href="51-vision-llm.html"><span class="n">51</span>视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列</a><a href="appendix-glossary.html">附录 · 缩写与术语表</a></nav><main>
+<h1 id="31-online-softmax">第 31 章 · online softmax：分数一块一块到，最大值和分母边走边更新</h1><div class="run"><a class="btn" href="../animations/31-online-softmax.html">▶ 打开本章可交互动画</a><a class="btn" href="https://colab.research.google.com/github/wikieden/beyond-transformer/blob/main/code/notebooks/ch31_online_softmax.ipynb" target="_blank" rel="noopener">在 Colab 运行本章代码</a><a class="btn" href="../code/notebooks/ch31_online_softmax.ipynb" download>下载 notebook</a><details><summary>本地运行</summary><pre><code>git clone https://github.com/wikieden/beyond-transformer
+cd beyond-transformer/code/notebooks
+pip install jupyterlab torch numpy
+jupyter lab ch31_online_softmax.ipynb</code></pre><p>也可以下载后直接用 VS Code 打开 .ipynb 运行。需要 GPU 的章节在 Colab 里选「代码执行程序 → 更改运行时类型 → GPU」。</p></details></div>
+<blockquote>
+<p>本章回答：softmax 的分母要把所有分数都看一遍才知道，能不能“读一遍就算完”？为什么非要先减最大值？分数一块一块到来时，旧的分母怎么跟着新的最大值修正？两块各自算好的 (最大值, 分母) 怎么合并，为什么合并顺序随便换？这一招为什么是第 32、33、35 章所有“分块注意力”的地基？<br />
+讲解日期：2026-11-30 · 上一章：<a href="../lessons/30-deepseekmoe.html">第 30 章 DeepSeekMoE</a> · 下一章：<a href="../lessons/32-memory-efficient.html">第 32 章 分块注意力与重算</a><br />
+对应原文：Online normalizer calculation for softmax（Milakov &amp; Gimelshein 2018）<code>transformer-deep-dive/materials/text/papers/online-softmax-1805.02867.txt</code> §2 L56–L113（Algorithm 1 naive：每个元素 2 读 1 写；e^x 会溢出；Algorithm 2 safe：先扫一遍求 max，共 4 次访存）、§3 L115–L199（Algorithm 3：<span class="arithmatex">\(d_j \leftarrow d_{j-1}e^{m_{j-1}-m_j} + e^{x_j-m_j}\)</span>，访存从 4 降到 3；Theorem 1 归纳证明；<span class="arithmatex">\(1 \le d_j \le j\)</span> 不会溢出）、§3.1 L201–L221（式 3–4 的 ⊕ 合并：满足结合律和交换律，可以并行）<br />
+本章缩写：online（在线：数据边到边处理，不回头）；m = running max（到目前为止的最大值）；d = running sum / normalizer（到目前为止的分母，已按当前 m 缩放）；⊕ = 两段统计量的合并运算；safe softmax（安全 softmax：先减最大值再取指数）；HBM = High Bandwidth Memory（高带宽显存：GPU 上大而慢的那层存储，第 33 章细讲）。全部缩写见 <a href="../lessons/appendix-glossary.html">附录 · 缩写与术语表</a></p>
+</blockquote>
+<h2 id="_1">讲解</h2>
+<h3 id="2026-11-30">第一步：为什么非要先减最大值（2026-11-30）</h3>
+<p><strong>类比：用科学计数法记账。</strong> 一堆金额里有 10¹⁰⁰⁰ 这么大的数，直接相加计算器会爆；先把所有数都除以最大的那个（变成 1、0.37、0.13……），加完再乘回去，就不会爆。</p>
+<p>softmax 是 <span class="arithmatex">\(y_i = e^{x_i}/\sum_j e^{x_j}\)</span>（L56–L62）。naive 写法（Algorithm 1，L69–L77）扫两遍：第一遍累加分母，第二遍除。问题是 L79–L81：<span class="arithmatex">\(e^{x}\)</span> 在 float32 里 x &gt; 88 就溢出成 inf。</p>
+<p>safe softmax（式 2，L82–L93）分子分母同乘 <span class="arithmatex">\(e^{-\max x}\)</span>，结果不变，但每个指数都 ≤ 0，不会溢出。代价（Algorithm 2，L95–L111）：要先扫一遍求最大值，再扫一遍求分母，第三遍出结果，<strong>每个元素访存 4 次</strong>（3 读 1 写）。</p>
+<p><strong>数字演示</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th>naive（float32）</th>
+<th>safe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>[1000, 999, 998]</td>
+<td>[nan, nan, nan]（e¹⁰⁰⁰ = inf，inf/inf = nan）</td>
+<td>[0.6652, 0.2447, 0.0900]</td>
+</tr>
+</tbody>
+</table>
+<p>第 18 章讲过 attention logit 越涨越大会让训练崩；这里是更底层的事：只要分数上了 88，不减最大值就直接算不出来。</p>
+<p><strong>一句话</strong>：softmax 必须先减最大值才安全，可这要多扫一遍；online softmax 要解决的就是“多扫的这一遍”。</p>
+<h3 id="2026-11-30_1">第二步：边走边更新：旧分母跟着新最大值缩一下（2026-11-30）</h3>
+<p><strong>类比：边点货边记账，记账单位是“目前最贵那件的价钱”。</strong> 来了一件更贵的，前面记的数都要按新单位换算（乘一个小于 1 的折算系数），再把新这件加进去。</p>
+<p>Algorithm 3（L122–L130）只扫一遍，同时维护两个数：</p>
+<div class="arithmatex">\[m_j = \max(m_{j-1}, x_j),\qquad d_j = d_{j-1}\,e^{m_{j-1}-m_j} + e^{x_j-m_j}\]</div>
+<p><span class="arithmatex">\(d_j\)</span> 永远是“按当前最大值 <span class="arithmatex">\(m_j\)</span> 缩放过的分母” <span class="arithmatex">\(\sum_{i\le j}e^{x_i-m_j}\)</span>。Theorem 1（L133–L183）用归纳法证明：扫完时 <span class="arithmatex">\(m_V\)</span> 就是最大值，<span class="arithmatex">\(d_V\)</span> 就是 safe softmax 的分母。最大值没变时折算系数是 <span class="arithmatex">\(e^0 = 1\)</span>，只有最大值变了才真的缩。</p>
+<p><strong>数字演示</strong>（x = [3, 1, 4, 1, 5, 9, 2, 6]）：</p>
+<table>
+<thead>
+<tr>
+<th>读到</th>
+<th>m</th>
+<th>d</th>
+<th>发生了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>3</td>
+<td>3</td>
+<td>1.0000</td>
+<td>第一个数：<span class="arithmatex">\(e^0 = 1\)</span></td>
+</tr>
+<tr>
+<td>1</td>
+<td>3</td>
+<td>1.1353</td>
+<td>最大值不变，加 <span class="arithmatex">\(e^{1-3}\)</span></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>1.4177</td>
+<td>新最大值：旧的 1.1353 × <span class="arithmatex">\(e^{-1}\)</span>，再加 1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>4</td>
+<td>1.4675</td>
+<td></td>
+</tr>
+<tr>
+<td>5</td>
+<td>5</td>
+<td>1.5398</td>
+<td>新最大值</td>
+</tr>
+<tr>
+<td>9</td>
+<td>9</td>
+<td>1.0282</td>
+<td>新最大值：前面全部 × <span class="arithmatex">\(e^{-4}\)</span>，几乎只剩新来的 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>9</td>
+<td>1.0291</td>
+<td></td>
+</tr>
+<tr>
+<td>6</td>
+<td>9</td>
+<td>1.0789</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>最后 d = 1.0789，和 safe softmax 的分母一样。访存从 4 次降到 3 次（L117–L119），而且 <span class="arithmatex">\(1 \le d_j \le j\)</span>（L186–L190），永远不会溢出。</p>
+<p><img alt="online softmax 边走边更新" src="../figures/31-online-softmax-trace.png" />
+<em>图 31-1 · 上：8 个分数依次到来，红线是当前最大值 m；下：分母 d 的变化。每次 m 跳高，d 先按 <span class="arithmatex">\(e^{m_{旧}-m_{新}}\)</span> 缩小，再加上新的一项</em></p>
+<p><strong>场景代码</strong>：Triton 里写 softmax kernel 时的 online 写法（示意，本书 chapter-code 只用 NumPy，这段没跑过）：</p>
+<pre><code class="language-python">m = tl.full([BLOCK], float(&quot;-inf&quot;), tl.float32)
+d = tl.zeros([BLOCK], tl.float32)
+for start in range(0, n_cols, BLOCK):
+    x = tl.load(row_ptr + start + offs, mask=start + offs &lt; n_cols, other=float(&quot;-inf&quot;))
+    m_new = tl.maximum(m, x)
+    d = d * tl.exp(m - m_new) + tl.exp(x - m_new)    # Algorithm 3 第 5 行，按元素并行
+    m = m_new
+</code></pre>
+<p><strong>一句话</strong>：维护“当前最大值 m”和“按 m 缩放过的分母 d”，最大值一变，旧分母乘 <span class="arithmatex">\(e^{m_{旧}-m_{新}}\)</span> 再加新项；一遍扫完，结果和 safe softmax 一模一样。</p>
+<h3 id="2026-11-30_2">第三步：两块的统计量怎么合并：⊕ 满足结合律和交换律（2026-11-30）</h3>
+<p><strong>类比：两个分店各自按自己“最贵那件”记了账，总店合账时先找两家里更贵的那个当新单位，各自折算后相加。</strong></p>
+<p>§3.1（L201–L221）把每个元素看成一对 <span class="arithmatex">\((x_i, 1)\)</span>，定义合并：</p>
+<div class="arithmatex">\[\begin{bmatrix}m_a\\ d_a\end{bmatrix}\oplus\begin{bmatrix}m_b\\ d_b\end{bmatrix} = \begin{bmatrix}\max(m_a, m_b)\\ d_a e^{m_a-\max} + d_b e^{m_b-\max}\end{bmatrix}\]</div>
+<p>从左到右一个个合并就是 Algorithm 3；但 ⊕ <strong>满足结合律</strong>（怎么加括号都行）和<strong>交换律</strong>（谁先谁后都行），所以可以：切成很多块、每块各自算 (m, d)、最后用树形归约合并，GPU 上并行做。</p>
+<p><strong>数字演示</strong>（同一组数，每 3 个一块）：</p>
+<table>
+<thead>
+<tr>
+<th>块</th>
+<th>内容</th>
+<th>m</th>
+<th>d</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>[3, 1, 4]</td>
+<td>4</td>
+<td>1.4177</td>
+</tr>
+<tr>
+<td>1</td>
+<td>[1, 5, 9]</td>
+<td>9</td>
+<td>1.0187</td>
+</tr>
+<tr>
+<td>2</td>
+<td>[2, 6]</td>
+<td>6</td>
+<td>1.0183</td>
+</tr>
+<tr>
+<td>块0 ⊕ 块1 ⊕ 块2</td>
+<td></td>
+<td>9</td>
+<td>1.0789</td>
+</tr>
+<tr>
+<td>(块2 ⊕ 块0) ⊕ 块1</td>
+<td></td>
+<td>9</td>
+<td>1.0789</td>
+</tr>
+</tbody>
+</table>
+<p>换顺序结果一样。这就是后面几章的共同地基：</p>
+<ul>
+<li><strong>第 32 章</strong>：把 key 切块，每块算一份部分结果再合并，整张 N × N 分数表不用存；</li>
+<li><strong>第 33 章</strong>：FlashAttention 在 GPU 片上缓存里一块块算，用的就是这个合并（论文里叫 algebraic aggregation，L316）；</li>
+<li><strong>第 35 章</strong>：Ring Attention 每张卡收到 K、V 块的顺序不同，交换律保证结果一样。</li>
+</ul>
+<p>论文 §4 还把 softmax 和后面的 top-k 融合进同一遍扫描（Algorithm 4，L250 起），推理时取 top-k 词可以省掉整个 softmax 输出的写回。</p>
+<p><img alt="分块合并" src="../figures/31-online-softmax-merge.png" />
+<em>图 31-2 · 8 个分数切成 3 块，每块各自得到 (m, d)；两两合并时取较大的 m，较小那块的 d 乘 <span class="arithmatex">\(e^{m_小-m_大}\)</span> 缩小后相加。换合并顺序结果不变</em></p>
+<p><strong>一句话</strong>：⊕ 合并只看两段的 (m, d)，满足结合律和交换律，所以 softmax 能任意切块、任意顺序、并行地算。</p>
+<h3 id="_2">动画演示：分数一块块到来</h3>
+<p><img alt="online softmax" src="../animations/31-online-softmax.gif" /></p>
+<p>可交互版：<a href="../animations/31-online-softmax.html">animations/31-online-softmax.html</a>（滑块：已读到第几个、块大小；按钮：换一组分数）。</p>
+<p><strong>怎么看</strong>：</p>
+<ol>
+<li>上面一排柱子是分数，已经读到的变蓝；红横线是当前最大值 m（第二步）；</li>
+<li>中间显示 d 的更新式：每次 m 跳高，“旧 d × 折算系数”那一项会变小；</li>
+<li>把“块大小”调到 3：柱子按块分色，每块右边是这块自己的 (m, d)，最下面是合并结果，和一个个读的结果一样（第三步）。</li>
+</ol>
+<h2 id="_3">练习与作答记录</h2>
+<p><strong>题 1</strong>（第一步）：safe softmax 为什么每个元素要访存 4 次？分别是哪 3 读 1 写？</p>
+<p><strong>题 2</strong>（第二步）：x = [2, 5, 1]，按 Algorithm 3 一步步写出 m 和 d（保留 4 位小数）。</p>
+<p><strong>题 3</strong>（第三步）：块 A 的 (m, d) = (3, 2.0)，块 B 的 (m, d) = (5, 1.5)，合并后的 (m, d) 是多少？</p>
+<h2 id="_4">口诀</h2>
+<blockquote>
+<p>先减最大值才不爆，可要多扫一遍。<br />
+一遍扫：最大值一跳，旧分母乘 e 的（旧减新）再加新项。<br />
+两块合并：大的 m 当单位，小的那块折算后相加；顺序随便换，所以能分块、能并行。</p>
+</blockquote>
+<h2 id="_5">本章复习卡片</h2>
+<p>必背：<a href="../review.html">B66</a>（online softmax 的更新式与 ⊕ 合并）。练习做完后，按答错、卡住的地方再补。</p>
+<h2 id="_6">附录 · 延伸阅读</h2>
+<blockquote>
+<p>留给以后深入学习用，不影响本章主线。★ 是建议先读的。</p>
+</blockquote>
+<h3 id="_7">推荐阅读</h3>
+<table>
+<thead>
+<tr>
+<th>读什么</th>
+<th>读哪里</th>
+<th>读它为了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>★ Milakov &amp; Gimelshein 2018</td>
+<td>§2–§3.1 L56–L221</td>
+<td>三种 softmax 的访存次数、归纳证明、⊕ 合并</td>
+</tr>
+<tr>
+<td>同上</td>
+<td>§4 Algorithm 4 L222–L278</td>
+<td>softmax 和 top-k 融合进一遍扫描</td>
+</tr>
+<tr>
+<td>《从 CUDA 到 Tensor Core》<a href="https://wikieden.github.io/cuda-to-tensor-core/lessons/21-online-softmax-fusion.html">第 21 章 online softmax 与算子融合</a></td>
+<td>全部</td>
+<td>GPU kernel 里怎么写、为什么快</td>
+</tr>
+<tr>
+<td>《数学与实验统计》<a href="https://wikieden.github.io/math-and-eval-stats/lessons/48-efficient-attention.html">第 48 章 高效注意力</a></td>
+<td>第一步</td>
+<td>同一递推的数学推导</td>
+</tr>
+<tr>
+<td>Welford 方差的在线算法</td>
+<td>任一数值计算教材</td>
+<td>论文说灵感来源于此（L119–L120）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_8">数学原理</h3>
+<ul>
+<li><strong>平移不变</strong>：<span class="arithmatex">\(\text{softmax}(x - c) = \text{softmax}(x)\)</span>，所以减任何常数都行，减最大值让所有指数 ≤ 0。</li>
+<li><strong>折算</strong>：<span class="arithmatex">\(\sum_{i\le j}e^{x_i - m_j} = e^{m_{j-1}-m_j}\sum_{i&lt;j}e^{x_i-m_{j-1}} + e^{x_j-m_j}\)</span>，这就是更新式。</li>
+<li><strong>幺半群</strong>：(m, d) 加上 ⊕ 构成带单位元 (−∞, 0) 的交换幺半群，满足结合律所以能做并行前缀 / 归约（第 40 章的并行扫描用的是同一个道理）。</li>
+</ul>
+<h3 id="_9">公式清单</h3>
+<table>
+<thead>
+<tr>
+<th>公式</th>
+<th>意思</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="arithmatex">\(y_i = e^{x_i-\max x}/\sum_j e^{x_j-\max x}\)</span></td>
+<td>safe softmax</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(m_j = \max(m_{j-1}, x_j)\)</span></td>
+<td>running max</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\(d_j = d_{j-1}e^{m_{j-1}-m_j} + e^{x_j-m_j}\)</span></td>
+<td>running sum</td>
+</tr>
+<tr>
+<td><span class="arithmatex">\((m_a, d_a)\oplus(m_b, d_b) = (M,\ d_ae^{m_a-M}+d_be^{m_b-M})\)</span>，<span class="arithmatex">\(M = \max(m_a, m_b)\)</span></td>
+<td>两段合并</td>
+</tr>
+</tbody>
+</table>
+<h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
+<blockquote>
+<p>NumPy。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch31_online_softmax.py</code>，配套测试 <code>tests/test_ch31.py</code>，notebook 在 <code>notebooks/ch31_online_softmax.ipynb</code>：</p>
+<p><code>bash  
+cd beyond-transformer/solutions/chapter-code  
+uv run python ch31_online_softmax.py  
+uv run pytest tests/test_ch31.py</code></p>
+</blockquote>
+<p><strong>讲义 ↔ 代码</strong>：</p>
+<table>
+<thead>
+<tr>
+<th>讲义</th>
+<th>公式</th>
+<th>写法</th>
+<th>跑出来</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一步 溢出</td>
+<td>Algorithm 1 vs 2</td>
+<td><code>naive_softmax</code>、<code>safe_softmax</code></td>
+<td>[nan, nan, nan] vs [0.6652, 0.2447, 0.09]</td>
+</tr>
+<tr>
+<td>第二步 边走边更新</td>
+<td>Algorithm 3</td>
+<td><code>online_normalizer(x)</code></td>
+<td>d = 1.0789</td>
+</tr>
+<tr>
+<td>第三步 分块合并</td>
+<td>式 (4)</td>
+<td><code>merge</code>、<code>blockwise_normalizer</code></td>
+<td>三块合并 d = 1.0789，换顺序不变</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键几行</strong>：</p>
+<pre><code class="language-python">m_new = max(m, xj)
+d = d * np.exp(m - m_new) + np.exp(xj - m_new)    # 旧分母按新 max 缩一下，再加新项
+...
+m = max(ma, mb); d = da * np.exp(ma - m) + db * np.exp(mb - m)   # ⊕
+</code></pre>
+<p><strong>代码里才看得到的 2 件事</strong>：</p>
+<ul>
+<li><strong>初值是 (−∞, 0)</strong>：第一步 <code>np.exp(-inf - x)</code> = 0，旧分母自动被乘成 0，不用单独处理第一个元素；这也是 ⊕ 的单位元。</li>
+<li><strong>naive 版要指定 float32 才会溢出</strong>：NumPy 默认 float64 能撑到 e⁷⁰⁹；GPU 上 attention 分数常是 fp16 / bf16，溢出得更早（fp16 在 x &gt; 11 就到上限 65504）。</li>
+</ul>
+<p><strong>自己改一改</strong>（不影响练习答案）：</p>
+<ul>
+<li>把 x 改成递减的 [9, 6, 5, 4, 3, 2, 1, 1]，m 还会跳几次？d 的折算系数一直是多少？</li>
+<li>把块大小改成 1、2、8，合并结果变不变？块越大，合并次数和块内的计算各怎么变？</li>
+</ul><nav class="pager"><a href="30-deepseekmoe.html">← 第 30 章 · DeepSeekMoE：专家切细、共享专家，以及不加 loss 的负载均衡</a><a href="32-memory-efficient.html">第 32 章 · 分块注意力与重算：整张分数表从来不出现 →</a></nav>
+</main></div>
+<footer>来自个人学习仓库的对话讲义，含练习作答记录。源码：<a href="https://github.com/wikieden/beyond-transformer">github.com/wikieden/beyond-transformer</a>。更多讲义书：<a href="https://wikieden.github.io/ai-books/">Physical AI 0-1-♾️（合集）</a><br>联系与合作：<a href="mailto:wikieden@gmail.com">wikieden@gmail.com</a>（讲义勘误与建议、课程 / 企业内训、内容合作与转载授权）· 赞助请发邮件联系</footer>
+<script>(function(){var d=document.documentElement,K=["s","m","l","xl"];
+function save(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}
+var s=document.getElementById("ab-theme");if(s){s.value=d.dataset.theme||"";s.onchange=function(){if(s.value)d.dataset.theme=s.value;else delete d.dataset.theme;save("ab-theme",s.value)}}
+document.querySelectorAll("[data-fs-step]").forEach(function(b){b.onclick=function(){var i=K.indexOf(d.dataset.fs||"m")+(+b.dataset.fsStep);i=Math.max(0,Math.min(K.length-1,i));d.dataset.fs=K[i];save("ab-fs",K[i])}});
+var nb=document.getElementById("nav-toggle"),side=document.querySelector("nav.side");if(nb&&side){nb.onclick=function(){side.classList.toggle("open")}}
+var cur=side&&side.querySelector(".cur");if(cur)cur.scrollIntoView({block:"center"});
+})();</script>
+</body></html>

@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="360" viewBox="0 0 900 360">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">线性注意力：两种算法，同一个结果</text>
+<text x="16.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">左：并行形式，先算 N × N 的 φ(Q)φ(K)ᵀ 再乘因果 mask，O(N²d)；右：循环形式，只留 d × d 的 S 和 d 维的 z，每步 O(d²)。</text>
+<rect x="50.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="102.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="128.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="154.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="180.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="206.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="232.0" y="80.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="128.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="154.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="180.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="206.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="232.0" y="106.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="128.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="154.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="180.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="206.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="232.0" y="132.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="128.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="154.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="180.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="206.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="232.0" y="158.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="128.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="154.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="180.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="206.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="232.0" y="184.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="128.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="154.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="180.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="206.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="232.0" y="210.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="128.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="154.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="180.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="206.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="232.0" y="236.0" width="26.0" height="26.0" rx="0" fill="#f3f4f6" stroke="#fff" stroke-width="1" opacity="0.25"/>
+<rect x="50.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="76.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="102.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="128.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="154.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="180.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="206.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<rect x="232.0" y="262.0" width="26.0" height="26.0" rx="0" fill="#2563eb" stroke="#fff" stroke-width="1" opacity="0.85"/>
+<text x="154.0" y="68.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">并行：φ(Q)φ(K)ᵀ ⊙ M，再乘 V</text>
+<text x="470.0" y="185.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="30" fill="#1f2937" text-anchor="middle" font-weight="bold">=</text>
+<rect x="520.0" y="140.0" width="74.0" height="74.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="557.0" y="173.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">S1</text>
+<text x="557.0" y="190.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">d × d</text>
+<line x1="557.0" y1="112.0" x2="557.0" y2="140.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="557.0,140.0 552.8,132.1 561.2,132.1" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="557.0" y="104.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#16a34a" text-anchor="middle" font-weight="normal">+φ(k1)v1ᵀ</text>
+<line x1="557.0" y1="214.0" x2="557.0" y2="250.0" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="557.0,250.0 552.8,242.1 561.2,242.1" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="557.0" y="266.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">φ(q1)ᵀS1</text>
+<rect x="612.0" y="140.0" width="74.0" height="74.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="649.0" y="173.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">S2</text>
+<text x="649.0" y="190.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">d × d</text>
+<line x1="649.0" y1="112.0" x2="649.0" y2="140.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="649.0,140.0 644.8,132.1 653.2,132.1" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="649.0" y="104.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#16a34a" text-anchor="middle" font-weight="normal">+φ(k2)v2ᵀ</text>
+<line x1="649.0" y1="214.0" x2="649.0" y2="250.0" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="649.0,250.0 644.8,242.1 653.2,242.1" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="649.0" y="266.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">φ(q2)ᵀS2</text>
+<rect x="704.0" y="140.0" width="74.0" height="74.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="741.0" y="173.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">S3</text>
+<text x="741.0" y="190.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">d × d</text>
+<line x1="741.0" y1="112.0" x2="741.0" y2="140.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="741.0,140.0 736.8,132.1 745.2,132.1" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="741.0" y="104.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#16a34a" text-anchor="middle" font-weight="normal">+φ(k3)v3ᵀ</text>
+<line x1="741.0" y1="214.0" x2="741.0" y2="250.0" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="741.0,250.0 736.8,242.1 745.2,242.1" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="741.0" y="266.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">φ(q3)ᵀS3</text>
+<rect x="796.0" y="140.0" width="74.0" height="74.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="833.0" y="173.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">S4</text>
+<text x="833.0" y="190.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#4b5563" text-anchor="middle" font-weight="normal">d × d</text>
+<line x1="833.0" y1="112.0" x2="833.0" y2="140.0" stroke="#16a34a" stroke-width="1.6"/>
+<polygon points="833.0,140.0 828.8,132.1 837.2,132.1" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="833.0" y="104.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#16a34a" text-anchor="middle" font-weight="normal">+φ(k4)v4ᵀ</text>
+<line x1="833.0" y1="214.0" x2="833.0" y2="250.0" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="833.0,250.0 828.8,242.1 837.2,242.1" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="833.0" y="266.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#2563eb" text-anchor="middle" font-weight="normal">φ(q4)ᵀS4</text>
+<line x1="594.0" y1="177.0" x2="612.0" y2="177.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="612.0,177.0 604.1,181.2 604.1,172.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="686.0" y1="177.0" x2="704.0" y2="177.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="704.0,177.0 696.1,181.2 696.1,172.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="778.0" y1="177.0" x2="796.0" y2="177.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="796.0,177.0 788.1,181.2 788.1,172.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="690.0" y="80.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">循环：一个小状态边走边加</text>
+</svg>

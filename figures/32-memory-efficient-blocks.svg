@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="400" viewBox="0 0 880 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">分数表切块：任何时刻只有一块在内存里</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">N = 64、块 8 × 8 时同时存在的分数最多 64 个；N = 16384 时整张表 1 GiB，128 × 128 的块只有 64 KiB。</text>
+<rect x="60.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="70.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="100.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#d1d5db" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#ea580c" stroke="#fff" stroke-width="1" opacity="0.9"/>
+<rect x="240.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="130.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="160.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="190.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="220.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="250.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="60.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="90.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="120.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="150.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="180.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="210.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="240.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<rect x="270.0" y="280.0" width="30.0" height="30.0" rx="0" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1" opacity="1"/>
+<text x="180.0" y="60.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">key 块 →</text>
+<text transform="translate(46,190.0) rotate(-90)" font-size="11.5" fill="#6b7280" text-anchor="middle">query 块 →</text>
+<line x1="60.0" y1="332.0" x2="82.0" y2="332.0" stroke="#6b7280" stroke-width="2.5"/>
+<text x="88.0" y="336.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">算过、已丢掉</text>
+<line x1="60.0" y1="350.0" x2="82.0" y2="350.0" stroke="#ea580c" stroke-width="2.5"/>
+<text x="88.0" y="354.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#1f2937" text-anchor="start" font-weight="normal">正在算的一块</text>
+<rect x="420.0" y="90.0" width="400.0" height="150.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="620.0" y="144.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">第 2 个 query 块手里的三个累加量</text>
+<text x="620.0" y="161.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">max：每行到目前为止的最大分数</text>
+<text x="620.0" y="177.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">Σe：按当前 max 缩放的分母</text>
+<text x="620.0" y="193.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#4b5563" text-anchor="middle" font-weight="normal">Σe·v：按当前 max 缩放的加权 value</text>
+<line x1="240.0" y1="145.0" x2="420.0" y2="165.0" stroke="#ea580c" stroke-width="1.6"/>
+<polygon points="420.0,165.0 411.6,168.3 412.6,159.9" fill="#ea580c" stroke="#ea580c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="307.8" y="138.5" width="44.3" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="330.0" y="150.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ea580c" text-anchor="middle" font-weight="normal">⊕ 合并</text>
+<text x="620.0" y="275.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">整张表 N² 个数从来没有同时存在过</text>
+</svg>
