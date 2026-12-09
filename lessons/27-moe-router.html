@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 27 章 · MoE：很多个 FFN 专家，每个词只走其中几个 · 超越 Transformer</title>
+<meta name="description" content="想让模型“知道得更多”，就得加参数；可参数一多，每个 token 的计算也跟着涨。MoE 怎么做到参数翻好几倍、每个 token 的计算却几乎不变？router 是怎么决定一个 token 去哪几个专家的？top-k 之后的 softmax 为什么只在选中的专家上做？noisy top-k 的噪声在帮什么忙？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/27-moe-router.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 27 章 · MoE：很多个 FFN 专家，每个词只走其中几个 · 超越 Transformer">
+<meta property="og:description" content="想让模型“知道得更多”，就得加参数；可参数一多，每个 token 的计算也跟着涨。MoE 怎么做到参数翻好几倍、每个 token 的计算却几乎不变？router 是怎么决定一个 token 去哪几个专家的？top-k 之后的 softmax 为什么只在选中的专家上做？noisy top-k 的噪声在帮什么忙？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/27-moe-router.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 27 章 · MoE：很多个 FFN 专家，每个词只走其中几个 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 27 章 · MoE：很多个 FFN 专家，每个词只走其中几个 · 超越 Transformer">
+<meta name="twitter:description" content="想让模型“知道得更多”，就得加参数；可参数一多，每个 token 的计算也跟着涨。MoE 怎么做到参数翻好几倍、每个 token 的计算却几乎不变？router 是怎么决定一个 token 去哪几个专家的？top-k 之后的 softmax 为什么只在选中的专家上做？noisy top-k 的噪声在帮什么忙？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力 · 超越 Transformer</title>
+<meta name="description" content="把 Mamba 的 A 从对角矩阵再简化成“一个标量 × 单位阵”，换来了什么？为什么这时 SSM 的输出可以写成 y = Mx，而 M = L ∘ (CBᵀ) 就是“去掉 softmax、乘一个衰减 mask”的注意力？“半可分矩阵”是什么意思，它为什么能保证既有递推算法又有矩阵算法？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/41-mamba2-ssd.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力 · 超越 Transformer">
+<meta property="og:description" content="把 Mamba 的 A 从对角矩阵再简化成“一个标量 × 单位阵”，换来了什么？为什么这时 SSM 的输出可以写成 y = Mx，而 M = L ∘ (CBᵀ) 就是“去掉 softmax、乘一个衰减 mask”的注意力？“半可分矩阵”是什么意思，它为什么能保证既有递推算法又有矩阵算法？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/41-mamba2-ssd.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 41 章 · Mamba-2：SSM 其实是带衰减 mask 的线性注意力 · 超越 Transformer">
+<meta name="twitter:description" content="把 Mamba 的 A 从对角矩阵再简化成“一个标量 × 单位阵”，换来了什么？为什么这时 SSM 的输出可以写成 y = Mx，而 M = L ∘ (CBᵀ) 就是“去掉 softmax、乘一个衰减 mask”的注意力？“半可分矩阵”是什么意思，它为什么能保证既有递推算法又有矩阵算法？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

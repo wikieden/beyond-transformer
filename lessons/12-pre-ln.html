@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 12 章 · Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了 · 超越 Transformer</title>
+<meta name="description" content="原版 Transformer 把 LayerNorm 放在残差相加之后（Post-LN），训练必须先用很小的学习率 warmup，不然就发散。为什么？把 LayerNorm 挪到子层前面（Pre-LN）改变了什么？“最后一层的梯度和层数无关”与“随 √L 变小”这两句话是什么意思？Pre-LN 又付出了什么代价？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/12-pre-ln.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 12 章 · Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了 · 超越 Transformer">
+<meta property="og:description" content="原版 Transformer 把 LayerNorm 放在残差相加之后（Post-LN），训练必须先用很小的学习率 warmup，不然就发散。为什么？把 LayerNorm 挪到子层前面（Pre-LN）改变了什么？“最后一层的梯度和层数无关”与“随 √L 变小”这两句话是什么意思？Pre-LN 又付出了什么代价？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/12-pre-ln.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 12 章 · Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 12 章 · Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了 · 超越 Transformer">
+<meta name="twitter:description" content="原版 Transformer 把 LayerNorm 放在残差相加之后（Post-LN），训练必须先用很小的学习率 warmup，不然就发散。为什么？把 LayerNorm 挪到子层前面（Pre-LN）改变了什么？“最后一层的梯度和层数无关”与“随 √L 变小”这两句话是什么意思？Pre-LN 又付出了什么代价？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token · 超越 Transformer</title>
+<meta name="description" content="不让每个词看所有词，只看一部分，有哪些常见的“看法”（图案）？Sparse Transformer 的 strided 和 fixed 图案怎么保证两层之内任意两个位置都能连上？Longformer 的滑窗、膨胀窗、全局 token 各管什么？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/34-sparse-sink.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token · 超越 Transformer">
+<meta property="og:description" content="不让每个词看所有词，只看一部分，有哪些常见的“看法”（图案）？Sparse Transformer 的 strided 和 fixed 图案怎么保证两层之内任意两个位置都能连上？Longformer 的滑窗、膨胀窗、全局 token 各管什么？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/34-sparse-sink.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 34 章 · 固定稀疏模式与滑窗推理：为什么必须留住开头几个 sink token · 超越 Transformer">
+<meta name="twitter:description" content="不让每个词看所有词，只看一部分，有哪些常见的“看法”（图案）？Sparse Transformer 的 strided 和 fixed 图案怎么保证两层之内任意两个位置都能连上？Longformer 的滑窗、膨胀窗、全局 token 各管什么？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

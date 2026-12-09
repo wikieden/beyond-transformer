@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 29 章 · router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样 · 超越 Transformer</title>
+<meta name="description" content="MoE 的 router 后面跟着 exp（softmax），logit 一大，bf16 的舍入误差就被放大成概率的大误差，大模型训练会因此崩掉。router z-loss 怎么把 router 的 logit 压小，为什么它不影响模型效果？Mixtral 8×7B 的参数都花在哪了？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/29-router-zloss-mixtral.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 29 章 · router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样 · 超越 Transformer">
+<meta property="og:description" content="MoE 的 router 后面跟着 exp（softmax），logit 一大，bf16 的舍入误差就被放大成概率的大误差，大模型训练会因此崩掉。router z-loss 怎么把 router 的 logit 压小，为什么它不影响模型效果？Mixtral 8×7B 的参数都花在哪了？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/29-router-zloss-mixtral.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 29 章 · router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 29 章 · router z-loss 与 Mixtral：MoE 训练怎么稳住，一个开源 MoE 长什么样 · 超越 Transformer">
+<meta name="twitter:description" content="MoE 的 router 后面跟着 exp（softmax），logit 一大，bf16 的舍入误差就被放大成概率的大误差，大模型训练会因此崩掉。router z-loss 怎么把 router 的 logit 压小，为什么它不影响模型效果？Mixtral 8×7B 的参数都花在哪了？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 9 章 · encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only · 超越 Transformer</title>
+<meta name="description" content="GPT 只看前文猜下一个词，BERT 却可以同时看左右两边。它是怎么训练的，为什么不能直接“看两边猜自己”？遮 15% 的词、其中 80% 换成 [MASK] 的规则是怎么来的？为什么 2018 年 BERT 风光无限，现在的大模型却几乎都是 decoder-only？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/09-bert.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 9 章 · encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only · 超越 Transformer">
+<meta property="og:description" content="GPT 只看前文猜下一个词，BERT 却可以同时看左右两边。它是怎么训练的，为什么不能直接“看两边猜自己”？遮 15% 的词、其中 80% 换成 [MASK] 的规则是怎么来的？为什么 2018 年 BERT 风光无限，现在的大模型却几乎都是 decoder-only？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/09-bert.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 9 章 · encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 9 章 · encoder-only 的 BERT：遮词再猜，以及为什么现在几乎都是 decoder-only · 超越 Transformer">
+<meta name="twitter:description" content="GPT 只看前文猜下一个词，BERT 却可以同时看左右两边。它是怎么训练的，为什么不能直接“看两边猜自己”？遮 15% 的词、其中 80% 换成 [MASK] 的规则是怎么来的？为什么 2018 年 BERT 风光无限，现在的大模型却几乎都是 decoder-only？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

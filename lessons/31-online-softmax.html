@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 31 章 · online softmax：分数一块一块到，最大值和分母边走边更新 · 超越 Transformer</title>
+<meta name="description" content="softmax 的分母要把所有分数都看一遍才知道，能不能“读一遍就算完”？为什么非要先减最大值？分数一块一块到来时，旧的分母怎么跟着新的最大值修正？两块各自算好的 (最大值, 分母) 怎么合并，为什么合并顺序随便换？这一招为什么是第 32、33、35 章所有“分块注意力”的地基？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/31-online-softmax.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 31 章 · online softmax：分数一块一块到，最大值和分母边走边更新 · 超越 Transformer">
+<meta property="og:description" content="softmax 的分母要把所有分数都看一遍才知道，能不能“读一遍就算完”？为什么非要先减最大值？分数一块一块到来时，旧的分母怎么跟着新的最大值修正？两块各自算好的 (最大值, 分母) 怎么合并，为什么合并顺序随便换？这一招为什么是第 32、33、35 章所有“分块注意力”的地基？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/31-online-softmax.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 31 章 · online softmax：分数一块一块到，最大值和分母边走边更新 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 31 章 · online softmax：分数一块一块到，最大值和分母边走边更新 · 超越 Transformer">
+<meta name="twitter:description" content="softmax 的分母要把所有分数都看一遍才知道，能不能“读一遍就算完”？为什么非要先减最大值？分数一块一块到来时，旧的分母怎么跟着新的最大值修正？两块各自算好的 (最大值, 分母) 怎么合并，为什么合并顺序随便换？这一招为什么是第 32、33、35 章所有“分块注意力”的地基？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

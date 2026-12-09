@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 38 章 · RetNet：并行、循环、分块，三种算法算同一个东西 · 超越 Transformer</title>
+<meta name="description" content="第 37 章的线性注意力只加不忘，RetNet 怎么给状态加一个按距离衰减的系数 γ？为什么一张 D 矩阵（γ 的距离次方）就同时表达了因果 mask 和衰减？同一个 retention 的并行、循环、分块三种写法分别用在什么时候，为什么算出来一模一样？多尺度 retention 为什么每个头用不同的 γ？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/38-retnet.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 38 章 · RetNet：并行、循环、分块，三种算法算同一个东西 · 超越 Transformer">
+<meta property="og:description" content="第 37 章的线性注意力只加不忘，RetNet 怎么给状态加一个按距离衰减的系数 γ？为什么一张 D 矩阵（γ 的距离次方）就同时表达了因果 mask 和衰减？同一个 retention 的并行、循环、分块三种写法分别用在什么时候，为什么算出来一模一样？多尺度 retention 为什么每个头用不同的 γ？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/38-retnet.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 38 章 · RetNet：并行、循环、分块，三种算法算同一个东西 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 38 章 · RetNet：并行、循环、分块，三种算法算同一个东西 · 超越 Transformer">
+<meta name="twitter:description" content="第 37 章的线性注意力只加不忘，RetNet 怎么给状态加一个按距离衰减的系数 γ？为什么一张 D 矩阵（γ 的距离次方）就同时表达了因果 mask 和衰减？同一个 retention 的并行、循环、分块三种写法分别用在什么时候，为什么算出来一模一样？多尺度 retention 为什么每个头用不同的 γ？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

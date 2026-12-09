@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 22 章 · KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小 · 超越 Transformer</title>
+<meta name="description" content="模型一个词一个词地生成，每多一个词，前面所有词的 K、V 都要重新算一遍吗？KV cache 存的是什么、为什么结果完全不变？它有多大，为什么长文本、大 batch 时显存全被它吃掉？MQA 让所有头共用一组 K、V，GQA 折中成几组，cache 能小多少、代价是什么？已经训好的 MHA 模型怎么改成 GQA？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/22-kv-cache-gqa.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 22 章 · KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小 · 超越 Transformer">
+<meta property="og:description" content="模型一个词一个词地生成，每多一个词，前面所有词的 K、V 都要重新算一遍吗？KV cache 存的是什么、为什么结果完全不变？它有多大，为什么长文本、大 batch 时显存全被它吃掉？MQA 让所有头共用一组 K、V，GQA 折中成几组，cache 能小多少、代价是什么？已经训好的 MHA 模型怎么改成 GQA？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/22-kv-cache-gqa.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 22 章 · KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 22 章 · KV cache 与 MQA / GQA：生成时为什么要存 K、V，怎么让它变小 · 超越 Transformer">
+<meta name="twitter:description" content="模型一个词一个词地生成，每多一个词，前面所有词的 K、V 都要重新算一遍吗？KV cache 存的是什么、为什么结果完全不变？它有多大，为什么长文本、大 batch 时显存全被它吃掉？MQA 让所有头共用一组 K、V，GQA 折中成几组，cache 能小多少、代价是什么？已经训好的 MHA 模型怎么改成 GQA？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

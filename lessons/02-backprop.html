@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 2 章 · 梯度与反向传播：“往猜得更对的方向挪”到底怎么算 · 超越 Transformer</title>
+<meta name="description" content="第 1 章有了 loss，训练就是“把每个参数往让 loss 变小的方向挪一点”。可一个模型有上亿个参数，每个参数该往哪边挪、挪多少？导数、梯度、链式法则是什么？反向传播为什么能一次算出所有参数的梯度？softmax 加交叉熵的梯度为什么就是 p − y？怎么检查自己算的梯度对不对？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/02-backprop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 2 章 · 梯度与反向传播：“往猜得更对的方向挪”到底怎么算 · 超越 Transformer">
+<meta property="og:description" content="第 1 章有了 loss，训练就是“把每个参数往让 loss 变小的方向挪一点”。可一个模型有上亿个参数，每个参数该往哪边挪、挪多少？导数、梯度、链式法则是什么？反向传播为什么能一次算出所有参数的梯度？softmax 加交叉熵的梯度为什么就是 p − y？怎么检查自己算的梯度对不对？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/02-backprop.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 2 章 · 梯度与反向传播：“往猜得更对的方向挪”到底怎么算 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 2 章 · 梯度与反向传播：“往猜得更对的方向挪”到底怎么算 · 超越 Transformer">
+<meta name="twitter:description" content="第 1 章有了 loss，训练就是“把每个参数往让 loss 变小的方向挪一点”。可一个模型有上亿个参数，每个参数该往哪边挪、挪多少？导数、梯度、链式法则是什么？反向传播为什么能一次算出所有参数的梯度？softmax 加交叉熵的梯度为什么就是 p − y？怎么检查自己算的梯度对不对？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

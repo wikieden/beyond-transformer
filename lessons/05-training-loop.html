@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 5 章 · 一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线 · 超越 Transformer</title>
+<meta name="description" content="第 1–4 章有了 loss、梯度、优化器和学习率，怎么把它们串成一次真正的训练？语料是一整串 token，batch 是怎么从里面切出来的，输入和答案为什么错开一位？一共训了多少 token 怎么算？中途断了怎么接着训，checkpoint 里只存参数够不够？训练时该盯哪几条曲线？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/05-training-loop.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 5 章 · 一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线 · 超越 Transformer">
+<meta property="og:description" content="第 1–4 章有了 loss、梯度、优化器和学习率，怎么把它们串成一次真正的训练？语料是一整串 token，batch 是怎么从里面切出来的，输入和答案为什么错开一位？一共训了多少 token 怎么算？中途断了怎么接着训，checkpoint 里只存参数够不够？训练时该盯哪几条曲线？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/05-training-loop.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 5 章 · 一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 5 章 · 一次完整训练：切 batch、每一步做什么、存档、看哪几条曲线 · 超越 Transformer">
+<meta name="twitter:description" content="第 1–4 章有了 loss、梯度、优化器和学习率，怎么把它们串成一次真正的训练？语料是一整串 token，batch 是怎么从里面切出来的，输入和答案为什么错开一位？一共训了多少 token 怎么算？中途断了怎么接着训，checkpoint 里只存参数够不够？训练时该盯哪几条曲线？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

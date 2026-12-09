@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 15 章 · RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度 · 超越 Transformer</title>
+<meta name="description" content="前作的正弦位置编码是“加”在词向量上的，分数里绝对位置和相对位置搅在一起。如果想让 qm·kn 只依赖 m − n，应该怎么改？为什么答案是“把 q、k 各转 mθ、nθ”？d 维向量怎么转，为什么要用一串从快到慢的频率？实际代码为什么不乘旋转矩阵？RoPE 为什么会让远处的词分数变小？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/15-rope.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 15 章 · RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度 · 超越 Transformer">
+<meta property="og:description" content="前作的正弦位置编码是“加”在词向量上的，分数里绝对位置和相对位置搅在一起。如果想让 qm·kn 只依赖 m − n，应该怎么改？为什么答案是“把 q、k 各转 mθ、nθ”？d 维向量怎么转，为什么要用一串从快到慢的频率？实际代码为什么不乘旋转矩阵？RoPE 为什么会让远处的词分数变小？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/15-rope.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 15 章 · RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 15 章 · RoPE：要分数只看相对距离，就把 q、k 按位置转一个角度 · 超越 Transformer">
+<meta name="twitter:description" content="前作的正弦位置编码是“加”在词向量上的，分数里绝对位置和相对位置搅在一起。如果想让 qm·kn 只依赖 m − n，应该怎么改？为什么答案是“把 q、k 各转 mθ、nθ”？d 维向量怎么转，为什么要用一串从快到慢的频率？实际代码为什么不乘旋转矩阵？RoPE 为什么会让远处的词分数变小？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}

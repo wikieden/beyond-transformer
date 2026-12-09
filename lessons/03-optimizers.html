@@ -1,6 +1,22 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>第 3 章 · 优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪 · 超越 Transformer</title>
+<meta name="description" content="有了梯度，“往反方向挪一步”看似简单，可一步迈多大？为什么 SGD 在“窄长的山谷”里会来回打转？动量（Momentum）在帮什么忙？Adam 为什么给每个参数配一个自己的步长，开头的“偏差修正”修的是什么？AdamW 的 W 改了哪一行，为什么“Adam + L2”和它不一样？用 Adam 训练，每个参数要多存几份？">
+<link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/03-optimizers.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="wikieden">
+<meta property="og:title" content="第 3 章 · 优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪 · 超越 Transformer">
+<meta property="og:description" content="有了梯度，“往反方向挪一步”看似简单，可一步迈多大？为什么 SGD 在“窄长的山谷”里会来回打转？动量（Momentum）在帮什么忙？Adam 为什么给每个参数配一个自己的步长，开头的“偏差修正”修的是什么？AdamW 的 W 改了哪一行，为什么“Adam + L2”和它不一样？用 Adam 训练，每个参数要多存几份？">
+<meta property="og:url" content="https://wikieden.github.io/beyond-transformer/lessons/03-optimizers.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="第 3 章 · 优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪 · 超越 Transformer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
+<meta name="twitter:title" content="第 3 章 · 优化器：SGD → Momentum → Adam → AdamW，每一步怎么挪 · 超越 Transformer">
+<meta name="twitter:description" content="有了梯度，“往反方向挪一步”看似简单，可一步迈多大？为什么 SGD 在“窄长的山谷”里会来回打转？动量（Momentum）在帮什么忙？Adam 为什么给每个参数配一个自己的步长，开头的“偏差修正”修的是什么？AdamW 的 W 改了哪一行，为什么“Adam + L2”和它不一样？用 Adam 训练，每个参数要多存几份？">
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
