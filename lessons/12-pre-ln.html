@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第 12 章 · Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了 · 超越 Transformer</title>
+<title>第 12 章 · Pre-LN：为什么 Post-LN 离不开 warmup，把 LayerNorm 挪个位置就好了</title>
 <meta name="description" content="原版 Transformer 把 LayerNorm 放在残差相加之后（Post-LN），训练必须先用很小的学习率 warmup，不然就发散。为什么？把 LayerNorm 挪到子层前面（Pre-LN）改变了什么？“最后一层的梯度和层数无关”与“随 √L 变小”这两句话是什么意思？Pre-LN 又付出了什么代价？">
 <link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/12-pre-ln.html">
 <meta property="og:type" content="article">

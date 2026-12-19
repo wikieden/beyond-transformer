@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>第 25 章 · MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来 · 超越 Transformer</title>
+<title>第 25 章 · MLA：把 K、V 压成一个小向量存，用时再展开；RoPE 为什么要单独拆出来</title>
 <meta name="description" content="GQA 靠“几个头共用一组 K、V”省 cache，代价是表达能力打折。DeepSeek-V2 的 MLA 换了一条路：每个 token 只存一个低维的压缩向量，K、V 用时再展开，cache 比 GQA 还小、效果还和 MHA 一样好。">
 <link rel="canonical" href="https://wikieden.github.io/beyond-transformer/lessons/25-mla.html">
 <meta property="og:type" content="article">
