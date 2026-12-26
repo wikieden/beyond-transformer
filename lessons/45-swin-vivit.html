@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴 · 超越 Transformer">
 <meta name="twitter:description" content="ViT 每个小块都看所有小块，图片一大，注意力分数表按块数的平方涨，算不动。Swin 怎么把代价降成&quot;和图片面积成正比&quot;？只在窗口里看，窗口之间的信息怎么传？视频多了一个时间维，ViViT 又怎么切、怎么省？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html#article","headline":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴","url":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html","description":"ViT 每个小块都看所有小块，图片一大，注意力分数表按块数的平方涨，算不动。Swin 怎么把代价降成\"和图片面积成正比\"？只在窗口里看，窗口之间的信息怎么传？视频多了一个时间维，ViViT 又怎么切、怎么省？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-18","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html#article","headline":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴","url":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html","description":"ViT 每个小块都看所有小块，图片一大，注意力分数表按块数的平方涨，算不动。Swin 怎么把代价降成\"和图片面积成正比\"？只在窗口里看，窗口之间的信息怎么传？视频多了一个时间维，ViViT 又怎么切、怎么省？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -437,7 +437,7 @@ jupyter lab ch45_swin_vivit.ipynb</code></pre><p>也可以下载后直接用 VS 
 <td>多头注意力、mask、<span class="arithmatex">\(n^2 \cdot d\)</span> 的复杂度</td>
 </tr>
 <tr>
-<td>本书第 33–36 章（待写）</td>
+<td>本书第 33–36 章：<a href="../lessons/33-flashattention.html">33</a>、<a href="../lessons/34-sparse-sink.html">34</a>、<a href="../lessons/35-ring-attention.html">35</a>、<a href="../lessons/36-nsa.html">36</a></td>
 <td></td>
 <td>另一条省算力的路：不改"谁看谁"，而是改注意力的算法（FlashAttention、稀疏注意力）</td>
 </tr>
@@ -484,10 +484,10 @@ jupyter lab ch45_swin_vivit.ipynb</code></pre><p>也可以下载后直接用 VS 
 <h3 id="_10">代码对照：把本章的数字用代码算一遍</h3>
 <blockquote>
 <p>NumPy（Numerical Python：数值 / Python）。代码在仓库本地 <code>beyond-transformer/solutions/chapter-code/ch45_swin_vivit.py</code>，配套测试 <code>tests/test_ch45.py</code>，notebook 在 <code>notebooks/ch45_swin_vivit.ipynb</code>：</p>
-<p><code>bash  
-cd beyond-transformer/solutions/chapter-code  
-uv run python ch45_swin_vivit.py  
-uv run pytest tests/test_ch45.py</code></p>
+<pre><code class="language-bash">cd beyond-transformer/solutions/chapter-code
+uv run python ch45_swin_vivit.py
+uv run pytest tests/test_ch45.py
+</code></pre>
 </blockquote>
 <p><strong>讲义 ↔ 代码</strong>：</p>
 <table>
