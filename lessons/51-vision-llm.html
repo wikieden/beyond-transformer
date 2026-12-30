@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 51 章 · 视觉接到大语言模型：图片变成&quot;外语单词&quot;，插进文字序列 · 超越 Transformer">
 <meta name="twitter:description" content="大语言模型只会读 token，怎么让它&quot;看图说话&quot;？LLaVA 的一个投影矩阵、BLIP-2 的 32 个查询向量，分别怎么把图片特征变成语言模型能读的 token？Qwen2-VL 为什么能吃任意分辨率的图，图片 token 的&quot;位置&quot;又怎么编号？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/51-vision-llm.html#article","headline":"第 51 章 · 视觉接到大语言模型：图片变成\"外语单词\"，插进文字序列","url":"https://wikieden.github.io/beyond-transformer/lessons/51-vision-llm.html","description":"大语言模型只会读 token，怎么让它\"看图说话\"？LLaVA 的一个投影矩阵、BLIP-2 的 32 个查询向量，分别怎么把图片特征变成语言模型能读的 token？Qwen2-VL 为什么能吃任意分辨率的图，图片 token 的\"位置\"又怎么编号？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/51-vision-llm.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 51 章 · 视觉接到大语言模型：图片变成\"外语单词\"，插进文字序列"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/51-vision-llm.html#article","headline":"第 51 章 · 视觉接到大语言模型：图片变成\"外语单词\"，插进文字序列","url":"https://wikieden.github.io/beyond-transformer/lessons/51-vision-llm.html","description":"大语言模型只会读 token，怎么让它\"看图说话\"？LLaVA 的一个投影矩阵、BLIP-2 的 32 个查询向量，分别怎么把图片特征变成语言模型能读的 token？Qwen2-VL 为什么能吃任意分辨率的图，图片 token 的\"位置\"又怎么编号？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/51-vision-llm.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 51 章 · 视觉接到大语言模型：图片变成\"外语单词\"，插进文字序列"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -296,6 +296,8 @@ jupyter lab ch51_vision_llm.ipynb</code></pre><p>也可以下载后直接用 VS 
 </tr>
 </tbody>
 </table>
+<p><img alt="三种连接器" src="../figures/51-vision-llm-connectors.png" />
+<em>图 51-1 · 同一张 224 × 224 的图，LLaVA 给语言模型 256 个 token，BLIP-2 给 32 个，Qwen2-VL（第四步讲）给 66 个</em></p>
 <p><strong>一句话</strong>：BLIP-2 用 32 个可学习的查询向量，通过交叉注意力从 257 个图片特征里"采访"出 32 个摘要 token，再投影给冻住的 LLM。</p>
 <h3 id="qwen2-vl2-2-2026-11-18">第四步：Qwen2-VL：任意分辨率，2 × 2 合并（2026-11-18）</h3>
 <p><strong>问题</strong>：前两种都把图缩成 224 × 224。一张长截图、一页文档缩小以后，字就看不清了。</p>
@@ -344,6 +346,8 @@ jupyter lab ch51_vision_llm.ipynb</code></pre><p>也可以下载后直接用 VS 
 </tbody>
 </table>
 <p>图越大 token 越多，细节保留得越好，代价是 LLM 要处理的序列更长（前作第 23 章的 <span class="arithmatex">\(n^2\)</span>）。Qwen2-VL 的 2B、7B、72B 三个版本用的是同一个 6.75 亿参数的 ViT（Table 1，L96–L102）。</p>
+<p><img alt="2 × 2 合并与 token 数" src="../figures/51-vision-llm-qwen.png" />
+<em>图 51-2 · 左：相邻 2 × 2 个 token 合成 1 个；右：Qwen2-VL 的 token 数随边长平方涨，另外两种固定不变</em></p>
 <p><strong>一句话</strong>：Qwen2-VL 不缩放图片，按原分辨率切小块，ViT 用二维 RoPE，再用 MLP 把 2 × 2 个 token 合成一个，224 × 224 的图变成 66 个 token。</p>
 <h3 id="m-rope-token-2026-11-18">第五步：M-RoPE：图片 token 的位置用三个编号（2026-11-18）</h3>
 <p><strong>问题</strong>：文字是一维的，第 1、2、3 个词；图片是二维的，视频还多一个时间轴。把图片 token 排成一行、按 1、2、3 编号，"上下相邻"的信息就丢了。</p>
@@ -423,6 +427,8 @@ jupyter lab ch51_vision_llm.ipynb</code></pre><p>也可以下载后直接用 VS 
 </tbody>
 </table>
 <p>左上和左下的"宽"编号相同、"高"差 1，模型就知道它们上下相邻。</p>
+<p><img alt="M-RoPE 的三个编号" src="../figures/51-vision-llm-mrope.png" />
+<em>图 51-3 · 括号里是（时间, 高, 宽）。图片四个 token 时间相同，按行列编号；下一段文字从最大编号 4 加一接着编</em></p>
 <p><strong>一句话</strong>：M-RoPE 给每个 token 三个位置编号（时间、高、宽），文字三个相同，图片按行列编，视频按帧加时间；换模态时从最大编号 + 1 接着编。</p>
 <h3 id="_2">动画演示：图片小块 → 投影 → 插进文字序列</h3>
 <p><img alt="视觉接 LLM" src="../animations/51-vision-llm.gif" /></p>

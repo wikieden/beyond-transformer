@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 1 章 · 交叉熵 loss：模型猜错了多少，怎么量 · 超越 Transformer">
 <meta name="twitter:description" content="训练时说&quot;把每个参数往猜得更对的方向挪一点&quot;，那&quot;猜得对不对&quot;总得有个分数。这个分数是怎么算的？为什么是 −log？困惑度又是什么？（《超越 Transformer》第 1 章）">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/01-cross-entropy.html#article","headline":"第 1 章 · 交叉熵 loss：模型猜错了多少，怎么量","url":"https://wikieden.github.io/beyond-transformer/lessons/01-cross-entropy.html","description":"训练时说\"把每个参数往猜得更对的方向挪一点\"，那\"猜得对不对\"总得有个分数。这个分数是怎么算的？为什么是 −log？困惑度又是什么？（《超越 Transformer》第 1 章）","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/01-cross-entropy.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 1 章 · 交叉熵 loss：模型猜错了多少，怎么量"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/01-cross-entropy.html#article","headline":"第 1 章 · 交叉熵 loss：模型猜错了多少，怎么量","url":"https://wikieden.github.io/beyond-transformer/lessons/01-cross-entropy.html","description":"训练时说\"把每个参数往猜得更对的方向挪一点\"，那\"猜得对不对\"总得有个分数。这个分数是怎么算的？为什么是 −log？困惑度又是什么？（《超越 Transformer》第 1 章）","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/01-cross-entropy.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 1 章 · 交叉熵 loss：模型猜错了多少，怎么量"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -384,6 +384,8 @@ jupyter lab ch01_cross_entropy.ipynb</code></pre><p>也可以下载后直接用 
 <li><strong>negative log-likelihood</strong>（负 / 对数 / 似然，简称 NLL）：likelihood 是"模型认为这份正确答案出现的可能性"，也就是 p；取 log，再取负。−log p 就是它。</li>
 <li><strong>cross-entropy</strong>（交叉 / 熵）：handout 脚注 7 说，这是"只在正确词上为 1 的分布"和"模型的 softmax 分布"之间的交叉熵。一般的交叉熵是 <span class="arithmatex">\(-\sum_a q_a \log p_a\)</span>：q 是正确答案的分布，p 是模型的分布，对词表里每个词 a 都算一项再加起来。正确答案的分布 q 只有正确词那一格是 1、其余都是 0（这种分布叫 Dirac delta，狄拉克 δ 分布，就是"全部押在一个点上"）。乘 0 的项全消失，只剩 <span class="arithmatex">\(-1 \times \log p_{\text{正确词}}\)</span>。所以<strong>交叉熵 loss 就是 −log(正确词的概率)</strong>，两个名字说的是同一件事。</li>
 </ul>
+<p><img alt="−log p 和 1 − p 两条曲线" src="../figures/01-cross-entropy-curve.png" />
+<em>图 1-1 · 横轴是给正确词的概率 p。蓝线 −log p 越往左越陡、没有上限；虚线 1 − p 最多到 1，分不清 0.01 和 0.001</em></p>
 <p><strong>一句话</strong>：一次猜测的 loss = −log(正确词的概率)：猜对是 0，越离谱罚得越狠而且没有上限；整句的概率连乘，取 log 后变成每个词的 loss 相加。</p>
 <h3 id="1617-logits-loss2026-11-14">第四步：式 16、17：所有位置取平均；从 logits 直接算 loss（2026-11-14）</h3>
 <p><strong>式 16：整个训练集的 loss = 所有句子、所有位置的扣分取平均</strong>（L1371–L1378）：</p>
@@ -559,6 +561,8 @@ jupyter lab ch01_cross_entropy.ipynb</code></pre><p>也可以下载后直接用 
 <div class="arithmatex">\[\log \sum_a e^{o[a]} = \max(o) + \log \sum_a e^{o[a] - \max(o)}\]</div>
 <p>[0, −1, −2] 的 e 次方是 1 + 0.368 + 0.135 = 1.503，log 1.503 = 0.408；正确词若是第一个，ℓ = −0 + 0.408 = 0.408。最大的那项变成 <span class="arithmatex">\(e^{0} = 1\)</span>，永远不会溢出。上面 bites 那个例子也可以这样算：最大值 2.9，减完后 e 次方之和 ≈ 1.863，log 1.863 = 0.622，再加回 2.9 得 3.522，结果不变。</p>
 <p><strong>一个 batch 再平均一次</strong>：训练时一次送进很多句（batch：一批），每个位置各算一个 <span class="arithmatex">\(\ell_i\)</span>，最后取平均，这就是式 16 里的 <span class="arithmatex">\(\frac{1}{\lvert D \rvert m}\)</span>。</p>
+<p><img alt="从分数到 loss 的两条路" src="../figures/01-cross-entropy-logits.png" />
+<em>图 1-2 · 前作第 22 章那 8 个分数。上面：先 softmax 再取 −log；下面：log-sum-exp 减去正确词的分数。两条路都得 0.622</em></p>
 <p><strong>一句话</strong>：式 16 是"所有句子、所有位置的 −log p 取平均"，一次前向就拿到全部位置；式 17 把 p 换成 logits，loss = −正确词的分数 + log-sum-exp，算之前先减最大值防溢出。</p>
 <h3 id="perplexity2026-11-14">第五步：困惑度 perplexity：相当于在几个词里瞎猜（2026-11-14）</h3>
 <p><strong>问题</strong>：loss 0.484 是好是坏？这个数不直观。评估模型时，handout 还要报 <strong>perplexity</strong>（困惑度，L1405–L1410）：</p>
@@ -611,6 +615,8 @@ jupyter lab ch01_cross_entropy.ipynb</code></pre><p>也可以下载后直接用 
 <p>所以 loss 和困惑度是一回事的两种写法：<strong>loss 越小，困惑度越接近 1</strong>。看训练日志时，刚开始 loss 应该接近 log(词表大小)，如果一开始就远大于它，多半是代码写错了。</p>
 <p><strong>注意</strong>：困惑度只能在同一种切词方式下比较。AIAYN Table 3 的注里特意说，它报的困惑度是按 BPE 切出来的 token 算的（per-wordpiece），不能和按整词算的困惑度比（L448–L449）：切得越碎，每次要猜的东西越简单，困惑度自然越低。</p>
 <p><strong>顺带：label smoothing</strong>（标签 / 平滑，AIAYN §5.4 L409–L410）。训练时不让正确词的目标是 1，而是 0.9，剩下 0.1 分给其他词。交叉熵里 q 不再只有一格非零，模型会"没那么自信"。原文说这会让困惑度变差，但翻译更准。</p>
+<p><img alt="平均 loss 与困惑度" src="../figures/01-cross-entropy-perplexity.png" />
+<em>图 1-3 · 左：第四步那 4 次猜测的扣分，平均 0.484；右：平均 loss 取 exp 得到困惑度，全对是 1，在 10000 个词里瞎猜就是 10000</em></p>
 <p><strong>一句话</strong>：困惑度 = exp(平均 loss)，读作"模型平均相当于在几个词里犹豫"；全对是 1，在整个词表里瞎猜就是词表大小。</p>
 <h3 id="p-log-p">动画演示：正确词的概率 p 和扣分 −log p</h3>
 <p><img alt="交叉熵 loss" src="../animations/01-cross-entropy.gif" /></p>

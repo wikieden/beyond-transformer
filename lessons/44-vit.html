@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 44 章 · ViT：把图片切成小块，当成一句话 · 超越 Transformer">
 <meta name="twitter:description" content="Transformer 吃的是&quot;一串词&quot;，图片却是一张二维的格子。怎么把图片变成一串&quot;词&quot;？切多大一块？ViT 为什么要海量数据才赢得过卷积网络，DeiT 又是怎么只用 ImageNet 就训出来的？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/44-vit.html#article","headline":"第 44 章 · ViT：把图片切成小块，当成一句话","url":"https://wikieden.github.io/beyond-transformer/lessons/44-vit.html","description":"Transformer 吃的是\"一串词\"，图片却是一张二维的格子。怎么把图片变成一串\"词\"？切多大一块？ViT 为什么要海量数据才赢得过卷积网络，DeiT 又是怎么只用 ImageNet 就训出来的？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-30","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/44-vit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 44 章 · ViT：把图片切成小块，当成一句话"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/44-vit.html#article","headline":"第 44 章 · ViT：把图片切成小块，当成一句话","url":"https://wikieden.github.io/beyond-transformer/lessons/44-vit.html","description":"Transformer 吃的是\"一串词\"，图片却是一张二维的格子。怎么把图片变成一串\"词\"？切多大一块？ViT 为什么要海量数据才赢得过卷积网络，DeiT 又是怎么只用 ImageNet 就训出来的？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/44-vit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 44 章 · ViT：把图片切成小块，当成一句话"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -299,6 +299,8 @@ jupyter lab ch44_vit.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 </tbody>
 </table>
 <p>P 减半，N 变 4 倍，分数表变 16 倍。这就是原文说的"序列长度和小块边长的平方成反比，小块越小算得越贵"（L291–L292），也是前作第 23 章 <span class="arithmatex">\(n^2 \cdot d\)</span> 的老问题。模型名字里的 "/16" 就是 P = 16：ViT-B/16 是 Base 尺寸、16 × 16 小块（L289–L290）。</p>
+<p><img alt="P 越小，序列越长，分数表越大" src="../figures/44-vit-cost.png" />
+<em>图 44-1 · 224 × 224 的图，四种小块边长。左：序列长度；右：注意力分数表的格子数。P 从 16 减到 8，格子数变约 16 倍</em></p>
 <p><strong>一句话</strong>：图片按 P × P 切成 N = HW/P² 块，每块展平成 P²·C 个数，排成一句 N 个"词"的话。</p>
 <h3 id="2026-11-18_1">第二步：线性投影 + 位置编码：小块变成向量（2026-11-18）</h3>
 <p><strong>类比：前作第 22 章的查表，换成了"拍照打分"。</strong> 词是有编号的，查表取一行就行；小块没有编号，只有一串像素值。所以 ViT 用一个矩阵 E 把每块的 P²·C 个数<strong>乘成</strong> D 个数，这叫线性投影（linear projection），结果叫 patch embedding（小块 / 嵌入）。</p>
@@ -423,6 +425,8 @@ jupyter lab ch44_vit.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 </table>
 <p><span class="arithmatex">\(z_0\)</span> 是 5 × 2。论文尺寸：197 × 768。</p>
 <p><strong>这一步其实就是一个卷积</strong>：每块乘同一个 E，等于用 P × P 的卷积核、步长 P 扫一遍图片。实现时常写成 <code>Conv2d(3, D, kernel_size=P, stride=P)</code>。</p>
+<p><img alt="4 × 4 小图变成 5 × 2 的输入" src="../figures/44-vit-patchify.png" />
+<em>图 44-2 · 从左到右：切成 4 块 → 按行展平 → 每块乘同一个 E → 加位置编码。第 0 行是额外加的 [class]</em></p>
 <p><strong>一句话</strong>：每块展平后乘同一个矩阵 E 变成 D 维向量，前面加一个 [class] 向量，再加上学出来的位置编码，得到 (N + 1) × D 的输入。</p>
 <h3 id="class-token-encoder2026-11-18">第三步：[class] token + 一个标准的 encoder（2026-11-18）</h3>
 <p><strong>类比：开会时专门安排一个记录员。</strong> 196 个小块各说各的，最后谁来报"这张图是猫"？ViT 在队伍最前面加一个不代表任何小块的"记录员" <span class="arithmatex">\(x_{class}\)</span>。它在每一层都通过注意力听所有小块说话，最后一层它的输出就当整张图的总结（L188–L190）。这个做法照搬 BERT 的 [CLS]（第 9 章会讲 BERT）。</p>
@@ -508,6 +512,8 @@ jupyter lab ch44_vit.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 </tbody>
 </table>
 <p>ViT-Base 的层数、D、头数和 BERT-Base 一样（L288）。</p>
+<p><img alt="ViT 的整体结构" src="../figures/44-vit-encoder.png" />
+<em>图 44-3 · [class] 和 196 个小块一起过 12 层 encoder，互相都能看；最后只取第 0 行接分类头</em></p>
 <p><strong>一句话</strong>：最前面加一个"记录员" [class]，经过 L 层 Pre-LN encoder（不遮挡），取它最后的输出接分类头。</p>
 <h3 id="2026-11-18_2">第四步：没有"看图的常识"，所以要海量数据（2026-11-18）</h3>
 <p><strong>类比：一个从没见过照片的人 vs 一个学过素描的人。</strong> 卷积网络（CNN）天生带着几条"看图常识"：</p>
@@ -614,6 +620,8 @@ jupyter lab ch44_vit.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 <p>原文解释了为什么这样有用：随机裁剪后，图里可能真的已经看不出是猫了，老师的判断"跟着裁剪变"，比死板的原标签更贴合这张裁出来的图（L271–L274）。</p>
 <p><strong>distillation token</strong>（L300–L307）：和 [class] 一样，再往序列里加一个可学习的向量。[class] 的输出去学真实标签 y，distillation token 的输出去学老师的标签 <span class="arithmatex">\(y_t\)</span>。测试时两个头的 softmax 输出加起来用（L334–L338）。</p>
 <p>还有一种"软蒸馏"（式 2，L261）：学生的整个概率分布去贴老师的整个分布（用 KL 散度和温度 τ）。DeiT 发现硬蒸馏反而更好（L431–L433：硬蒸馏 83.0%，软蒸馏 81.8%）。</p>
+<p><img alt="DeiT 的硬蒸馏" src="../figures/44-vit-distill.png" />
+<em>图 44-4 · [class] 的输出学真实标签，distillation token 的输出学老师的判断，两项交叉熵取平均</em></p>
 <p><strong>一句话</strong>：DeiT 用强数据增强 + 让学生同时学真实标签和 CNN 老师的判断（硬蒸馏，另加一个 distillation token），只用 ImageNet 就训出了好的 ViT。</p>
 <h3 id="_2">动画演示：一张图怎么变成一句话</h3>
 <p><img alt="ViT 切小块" src="../animations/44-vit.gif" /></p>

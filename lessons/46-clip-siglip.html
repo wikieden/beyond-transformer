@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 46 章 · CLIP 与 SigLIP：图和文字配不配，用点积打分 · 超越 Transformer">
 <meta name="twitter:description" content="给图片打标签又贵又慢，网上却有几亿张&quot;图 + 配文&quot;。怎么用它们教模型看图？CLIP 的&quot;一批里 N × N 的分数表，对角线是正确答案&quot;是什么意思？为什么训完不用再训就能分类（zero-shot）？SigLIP 把 softmax 换成 sigmoid 又图什么？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/46-clip-siglip.html#article","headline":"第 46 章 · CLIP 与 SigLIP：图和文字配不配，用点积打分","url":"https://wikieden.github.io/beyond-transformer/lessons/46-clip-siglip.html","description":"给图片打标签又贵又慢，网上却有几亿张\"图 + 配文\"。怎么用它们教模型看图？CLIP 的\"一批里 N × N 的分数表，对角线是正确答案\"是什么意思？为什么训完不用再训就能分类（zero-shot）？SigLIP 把 softmax 换成 sigmoid 又图什么？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-18","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/46-clip-siglip.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 46 章 · CLIP 与 SigLIP：图和文字配不配，用点积打分"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/46-clip-siglip.html#article","headline":"第 46 章 · CLIP 与 SigLIP：图和文字配不配，用点积打分","url":"https://wikieden.github.io/beyond-transformer/lessons/46-clip-siglip.html","description":"给图片打标签又贵又慢，网上却有几亿张\"图 + 配文\"。怎么用它们教模型看图？CLIP 的\"一批里 N × N 的分数表，对角线是正确答案\"是什么意思？为什么训完不用再训就能分类（zero-shot）？SigLIP 把 softmax 换成 sigmoid 又图什么？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/46-clip-siglip.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 46 章 · CLIP 与 SigLIP：图和文字配不配，用点积打分"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -185,6 +185,8 @@ jupyter lab ch46_clip_siglip.ipynb</code></pre><p>也可以下载后直接用 VS
 </tbody>
 </table>
 <p>验证长度：<span class="arithmatex">\(0.96^2 + 0.28^2 = 0.9216 + 0.0784 = 1\)</span> ✓。</p>
+<p><img alt="CLIP 的两个编码器" src="../figures/46-clip-siglip-arch.png" />
+<em>图 46-1 · 左：图和文字各走各的编码器；右：正文那 6 个向量画在单位圆上，夹角越小越像（鸟图和“一只鸟”完全重合）</em></p>
 <p><strong>一句话</strong>：图和文字各用一个编码器变成向量，投影到同一长度再归一化，点积就是"像不像"。</p>
 <h3 id="n-n-n-2026-11-18">第二步：一批 N 对 → N × N 的分数表，对角线是正确答案（2026-11-18）</h3>
 <p><strong>类比：联谊会配对。</strong> 3 个人各带一张照片，3 张纸条写着介绍。把每张照片和每张纸条都比一遍，得到 3 × 3 的表。真正一起来的那 3 对在对角线上，其余 <span class="arithmatex">\(N^2 - N\)</span> = 6 格都是"配错的"（L234–L235）。</p>
@@ -310,6 +312,8 @@ loss   = (loss_i + loss_t)/2
 <p>按列 softmax（每列加起来是 1）的对角线：狗 0.831、猫 0.559、鸟 0.867，−log 分别是 0.185、0.581、0.143，平均 ≈ <strong>0.303</strong>。</p>
 <p>总 loss ≈ (0.240 + 0.303) / 2 ≈ <strong>0.272</strong>。</p>
 <p><strong>训练会怎么推</strong>：要让对角线的概率变大，就得把对角线的分数往上推、其他格往下压。比如鸟图那一行，"一只猫"那格 9.36 太高，会被往下压，鸟图向量和"猫"的文字向量会被推开。一批里每张图都把其余 N − 1 段文字当"反面例子"，CLIP 用的 batch 是 32768（L329），一次就有三万多个反面例子。</p>
+<p><img alt="余弦表与两个方向的 softmax" src="../figures/46-clip-siglip-table.png" />
+<em>图 46-2 · 左：余弦表；中：按行 softmax，给图选文字；右：按列 softmax，给文字选图。橙框是正确配对</em></p>
 <p><strong>一句话</strong>：每一行 softmax 是"图找文"，每一列 softmax 是"文找图"，都用对角线算交叉熵再取平均；一批越大，反面例子越多。</p>
 <h3 id="zero-shot2026-11-18">第四步：zero-shot：把类名写成一句话，比谁最像（2026-11-18）</h3>
 <p><strong>类比：拿着词典认东西。</strong> 训练时从没教过"这 1000 类是什么"。要分类时，把每个类名套进一句话（prompt）：</p>
@@ -455,6 +459,8 @@ loss   = (loss_i + loss_t)/2
 </table>
 <p>加起来除以 |B| = 3：≈ <strong>1.07</strong>。对角线三格扣分最多：b = −10 让模型先说"都不配"，训练要做的是把配对的那几格往上推。</p>
 <p><strong>好处</strong>：每一格的 loss 只和这一格有关，不需要整行整列的分母。分数表可以一块一块地算（"chunked"，§3.3），batch 不大时（低于 16k）效果明显好于 softmax 版（L290–L293）。</p>
+<p><img alt="SigLIP 每格一道判断题" src="../figures/46-clip-siglip-siglip.png" />
+<em>图 46-3 · 每格只用自己的标签和分数算 loss。b = −10 让所有格子一开始都偏向“不配”，所以对角线扣分最多</em></p>
 <p><strong>一句话</strong>：SigLIP 把"N 选 1 的选择题"换成"每格一道判断题"，用 sigmoid、标签 ±1 和偏置 b = −10，不需要整行整列的 softmax 分母。</p>
 <h3 id="_2">动画演示：一批图文的配对分数表</h3>
 <p><img alt="CLIP 分数表" src="../animations/46-clip-siglip.gif" /></p>

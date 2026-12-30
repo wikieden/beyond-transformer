@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 50 章 · DiT 与 MM-DiT：用 Transformer 当扩散的主干 · 超越 Transformer">
 <meta name="twitter:description" content="扩散模型里猜噪声的网络一直是 U-Net，能不能换成 Transformer？潜空间的&quot;图&quot;怎么变成 token？步数 t 和类别这些条件怎么告诉 Transformer，为什么&quot;调 LayerNorm 的缩放和平移&quot;最好？Stable Diffusion 3 的 MM-DiT 又怎么把文字和图片放进同一次注意力？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/50-dit-mmdit.html#article","headline":"第 50 章 · DiT 与 MM-DiT：用 Transformer 当扩散的主干","url":"https://wikieden.github.io/beyond-transformer/lessons/50-dit-mmdit.html","description":"扩散模型里猜噪声的网络一直是 U-Net，能不能换成 Transformer？潜空间的\"图\"怎么变成 token？步数 t 和类别这些条件怎么告诉 Transformer，为什么\"调 LayerNorm 的缩放和平移\"最好？Stable Diffusion 3 的 MM-DiT 又怎么把文字和图片放进同一次注意力？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-18","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/50-dit-mmdit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 50 章 · DiT 与 MM-DiT：用 Transformer 当扩散的主干"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/50-dit-mmdit.html#article","headline":"第 50 章 · DiT 与 MM-DiT：用 Transformer 当扩散的主干","url":"https://wikieden.github.io/beyond-transformer/lessons/50-dit-mmdit.html","description":"扩散模型里猜噪声的网络一直是 U-Net，能不能换成 Transformer？潜空间的\"图\"怎么变成 token？步数 t 和类别这些条件怎么告诉 Transformer，为什么\"调 LayerNorm 的缩放和平移\"最好？Stable Diffusion 3 的 MM-DiT 又怎么把文字和图片放进同一次注意力？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/50-dit-mmdit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 50 章 · DiT 与 MM-DiT：用 Transformer 当扩散的主干"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -174,6 +174,8 @@ jupyter lab ch50_dit_mmdit.ipynb</code></pre><p>也可以下载后直接用 VS C
 </table>
 <p>p 减半，T 变 4 倍，计算量至少变 4 倍；参数量几乎不变（L192–L198）。</p>
 <p><strong>输出</strong>：最后一层后，每个 token 线性解码回 p × p × 2C 个数：一半是猜的噪声，一半是方差（L270–L272）。拼回 32 × 32 × 4 的形状，就是"这张图上的噪声"。</p>
+<p><img alt="三种切块大小" src="../figures/50-dit-mmdit-patchify.png" />
+<em>图 50-1 · 同一张 32 × 32 × 4 的潜空间图，p = 8、4、2 切出 16、64、256 个 token</em></p>
 <p><strong>一句话</strong>：DiT 把潜空间的 z 像 ViT 一样切成 <span class="arithmatex">\((I/p)^2\)</span> 个 token，用 Transformer 猜噪声，最后每个 token 解码回一小块噪声。</p>
 <h3 id="adaln-layernorm-2026-11-18">第二步：条件怎么进来：adaLN 用条件算出 LayerNorm 的缩放和平移（2026-11-18）</h3>
 <p>网络要知道两件事：<strong>现在是第几步 t</strong>（有多脏），<strong>要画哪一类 c</strong>。DiT 试了四种做法（L209–L276）：</p>
@@ -287,6 +289,8 @@ jupyter lab ch50_dit_mmdit.ipynb</code></pre><p>也可以下载后直接用 VS C
 </tbody>
 </table>
 <p><strong>结果</strong>：四种做法里 adaLN-Zero 在训练全程 FID 都最好（Figure 5，L252–L254）。</p>
+<p><img alt="DiT 块与 adaLN-Zero" src="../figures/50-dit-mmdit-block.png" />
+<em>图 50-2 · 条件经小 MLP 算出六组数：γ、β 调 LayerNorm 后的缩放和平移，α 是残差前的门，一开始是 0</em></p>
 <p><strong>一句话</strong>：adaLN-Zero 再从条件算一个门 α 乘在子层输出上，α 一开始是 0，每块先当恒等函数，训练更稳、效果最好。</p>
 <h3 id="gflops-2026-11-18">第四步：越大越好：Gflops 和画质（2026-11-18）</h3>
 <p>DiT 沿用 ViT 的尺寸（Table 1，L226–L236）：</p>
@@ -384,6 +388,10 @@ jupyter lab ch50_dit_mmdit.ipynb</code></pre><p>也可以下载后直接用 VS C
 </tbody>
 </table>
 <p>u 大多落在 −2 到 2，t 就大多落在 0.12 到 0.88 之间，靠近 0.5 的最多。</p>
+<p><img alt="交叉注意力与联合注意力" src="../figures/50-dit-mmdit-joint.png" />
+<em>图 50-3 · 左：LDM 只有图看文字；右：MM-DiT 把两种 token 拼成一条序列，多出图看图、文看图、文看文三块</em></p>
+<p><img alt="logit-normal 的密度" src="../figures/50-dit-mmdit-logitnormal.png" />
+<em>图 50-4 · t 落在中间的机会比两头多；橙点对应上表的五个 u</em></p>
 <p><strong>一句话</strong>：MM-DiT 把文字 token 和图像 token 拼成一条序列做联合注意力，两种 token 各用各的权重；训练用 Rectified Flow，t 用 logit-normal 抽，多练中间那段。</p>
 <h3 id="dit-layernorm">动画演示：一个 DiT 块里，条件怎么调 LayerNorm</h3>
 <p><img alt="DiT 块" src="../animations/50-dit-mmdit.gif" /></p>

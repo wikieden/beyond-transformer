@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="400" viewBox="0 0 960 400">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">三种连接器：都把图片变成和词向量一样长的 token</text>
+<text x="16.0" y="390.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">224 × 224 的图。LLaVA 每块一个 token；BLIP-2 固定 32 个；Qwen2-VL 先 2 × 2 合并，再加首尾两个特殊 token。</text>
+<text x="20.0" y="102.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#2563eb" text-anchor="start" font-weight="bold">LLaVA</text>
+<rect x="112.0" y="70.0" width="110.0" height="56.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="167.0" y="94.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">ViT（冻住）</text>
+<text x="167.0" y="110.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">256 块</text>
+<rect x="262.0" y="70.0" width="160.0" height="56.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="342.0" y="94.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">投影矩阵 W</text>
+<text x="342.0" y="111.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">一层线性</text>
+<line x1="222.0" y1="98.0" x2="262.0" y2="98.0" stroke="#4b5563" stroke-width="2"/>
+<polygon points="262.0,98.0 254.1,102.2 254.1,93.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="424.0" y1="98.0" x2="456.0" y2="98.0" stroke="#4b5563" stroke-width="2"/>
+<polygon points="456.0,98.0 448.1,102.2 448.1,93.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="460.0" y="84.0" width="268.8" height="28.0" rx="3" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="594.4" y="103.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#fff" text-anchor="middle" font-weight="bold">256 个图片 token</text>
+<text x="20.0" y="202.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#7c3aed" text-anchor="start" font-weight="bold">BLIP-2</text>
+<rect x="112.0" y="170.0" width="110.0" height="56.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="167.0" y="194.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">ViT（冻住）</text>
+<text x="167.0" y="210.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">257 × 1024</text>
+<rect x="262.0" y="170.0" width="160.0" height="56.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="342.0" y="194.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">Q-Former</text>
+<text x="342.0" y="211.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">32 个查询去“采访”</text>
+<line x1="222.0" y1="198.0" x2="262.0" y2="198.0" stroke="#4b5563" stroke-width="2"/>
+<polygon points="262.0,198.0 254.1,202.2 254.1,193.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="424.0" y1="198.0" x2="456.0" y2="198.0" stroke="#4b5563" stroke-width="2"/>
+<polygon points="456.0,198.0 448.1,202.2 448.1,193.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="460.0" y="184.0" width="33.6" height="28.0" rx="3" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="501.6" y="203.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#7c3aed" text-anchor="start" font-weight="bold">32 个图片 token</text>
+<text x="20.0" y="302.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="14.5" fill="#16a34a" text-anchor="start" font-weight="bold">Qwen2-VL</text>
+<rect x="112.0" y="270.0" width="110.0" height="56.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="167.0" y="294.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">ViT</text>
+<text x="167.0" y="310.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">16 × 16 块</text>
+<rect x="262.0" y="270.0" width="160.0" height="56.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="342.0" y="294.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">2 × 2 合并 + MLP</text>
+<text x="342.0" y="311.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">4 个变 1 个</text>
+<line x1="222.0" y1="298.0" x2="262.0" y2="298.0" stroke="#4b5563" stroke-width="2"/>
+<polygon points="262.0,298.0 254.1,302.2 254.1,293.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="424.0" y1="298.0" x2="456.0" y2="298.0" stroke="#4b5563" stroke-width="2"/>
+<polygon points="456.0,298.0 448.1,302.2 448.1,293.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="460.0" y="284.0" width="69.3" height="28.0" rx="3" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.75"/>
+<text x="537.3" y="303.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#16a34a" text-anchor="start" font-weight="bold">66 个图片 token</text>
+<rect x="856.0" y="70.0" width="84.0" height="270.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="898.0" y="168.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">语言</text>
+<text x="898.0" y="188.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="15" fill="#1f2937" text-anchor="middle" font-weight="bold">模型</text>
+<text x="898.0" y="207.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">图片 token</text>
+<text x="898.0" y="223.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">排在文字</text>
+<text x="898.0" y="238.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">前面，一起</text>
+<text x="898.0" y="254.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">做自注意力</text>
+<line x1="738.0" y1="98.0" x2="852.0" y2="98.0" stroke="#9ca3af" stroke-width="1.6"/>
+<polygon points="852.0,98.0 844.1,102.2 844.1,93.8" fill="#9ca3af" stroke="#9ca3af" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="700.0" y1="198.0" x2="852.0" y2="198.0" stroke="#9ca3af" stroke-width="1.6"/>
+<polygon points="852.0,198.0 844.1,202.2 844.1,193.8" fill="#9ca3af" stroke="#9ca3af" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="700.0" y1="298.0" x2="852.0" y2="298.0" stroke="#9ca3af" stroke-width="1.6"/>
+<polygon points="852.0,298.0 844.1,302.2 844.1,293.8" fill="#9ca3af" stroke="#9ca3af" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+</svg>

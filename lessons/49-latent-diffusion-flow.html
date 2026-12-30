@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 49 章 · Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步 · 超越 Transformer">
 <meta name="twitter:description" content="DDPM 直接在像素上加噪去噪，一张 512 × 512 的图有 78 万个数，还要走 1000 步，太贵。Latent Diffusion 怎么先把图压小再扩散？文字怎么&quot;告诉&quot;去噪网络要画什么？Rectified Flow 为什么让噪声到图片走直线，就能几步甚至一步生成？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/49-latent-diffusion-flow.html#article","headline":"第 49 章 · Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步","url":"https://wikieden.github.io/beyond-transformer/lessons/49-latent-diffusion-flow.html","description":"DDPM 直接在像素上加噪去噪，一张 512 × 512 的图有 78 万个数，还要走 1000 步，太贵。Latent Diffusion 怎么先把图压小再扩散？文字怎么\"告诉\"去噪网络要画什么？Rectified Flow 为什么让噪声到图片走直线，就能几步甚至一步生成？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-18","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/49-latent-diffusion-flow.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 49 章 · Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/49-latent-diffusion-flow.html#article","headline":"第 49 章 · Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步","url":"https://wikieden.github.io/beyond-transformer/lessons/49-latent-diffusion-flow.html","description":"DDPM 直接在像素上加噪去噪，一张 512 × 512 的图有 78 万个数，还要走 1000 步，太贵。Latent Diffusion 怎么先把图压小再扩散？文字怎么\"告诉\"去噪网络要画什么？Rectified Flow 为什么让噪声到图片走直线，就能几步甚至一步生成？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/49-latent-diffusion-flow.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 49 章 · Latent Diffusion 与 Rectified Flow：在压缩空间里扩散，走直线少走几步"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -203,6 +203,8 @@ jupyter lab ch49_latent_diffusion_flow.ipynb</code></pre><p>也可以下载后�
 </table>
 <p><strong>训练目标</strong>（式 2，L199）和第 48 章一样，只是 x 换成 z：</p>
 <div class="arithmatex">\[L_{LDM} = \mathbb{E}_{E(x),\,\epsilon \sim \mathcal{N}(0,1),\,t}\big[\lVert \epsilon - \epsilon_\theta(z_t, t)\rVert_2^2\big]\]</div>
+<p><img alt="Latent Diffusion 的流程" src="../figures/49-latent-diffusion-flow-latent.png" />
+<em>图 49-1 · 编码器把图压成 64 × 64 × 4 的 z，扩散的一千步都在 z 上走，最后解码一次。长条按个数的比例画</em></p>
 <p><strong>一句话</strong>：先用自编码器把图压成小 f² 倍的 z，扩散的加噪、去噪全在 z 上做，生成完再解码回图。</p>
 <h3 id="2026-11-18_1">第二步：文字怎么指挥去噪：交叉注意力（2026-11-18）</h3>
 <p><strong>类比：画师边画边看订单。</strong> 去噪网络是画师，文字是订单。画到某个位置时，画师会回头看订单："这里该画什么颜色？"这正是前作第 21 章 decoder 里"译文问原文"的那种注意力：<strong>Q 来自正在画的图，K、V 来自文字</strong>。</p>
@@ -294,6 +296,8 @@ jupyter lab ch49_latent_diffusion_flow.ipynb</code></pre><p>也可以下载后�
 </tr>
 </tbody>
 </table>
+<p><img alt="图像位置向文字取信息" src="../figures/49-latent-diffusion-flow-crossattn.png" />
+<em>图 49-2 · 位置 A 在问颜色，主要拿到“红色”；位置 B 在问是什么，主要拿到“猫”</em></p>
 <p><strong>一句话</strong>：去噪网络里加交叉注意力，图像位置当 Q、文字 token 当 K 和 V，每个位置去文字里取自己需要的信息。</p>
 <h3 id="rectified-flow2026-11-18">第三步：Rectified Flow：噪声到图片，走直线（2026-11-18）</h3>
 <p><strong>问题</strong>：DDPM 的生成路径弯弯曲曲，每步只敢走一点点，要 1000 步。能不能让路径变直？直线只要一步就走完了。</p>
@@ -341,6 +345,8 @@ jupyter lab ch49_latent_diffusion_flow.ipynb</code></pre><p>也可以下载后�
 <li>网络猜 1.5，loss = (1.8 − 1.5)² = <strong>0.09</strong>。</li>
 </ol>
 <p>和 DDPM 比，只是把"猜噪声 ε"换成"猜速度 <span class="arithmatex">\(X_1 - X_0\)</span>"，同样是均方误差。</p>
+<p><img alt="Rectified Flow 的一次训练" src="../figures/49-latent-diffusion-flow-rf-train.png" />
+<em>图 49-3 · 噪声和真图连成直线，在 t = 0.25 处问速度：目标 1.8，网络猜 1.5，loss 0.09</em></p>
 <p><strong>一句话</strong>：Rectified Flow 把噪声和图连成直线 <span class="arithmatex">\(X_t = tX_1 + (1-t)X_0\)</span>，让网络在任一位置、任一时刻猜速度 <span class="arithmatex">\(X_1 - X_0\)</span>。</p>
 <h3 id="euler2026-11-18">第四步：生成：按速度一步步走（Euler），路径越直步数越少（2026-11-18）</h3>
 <p><strong>生成</strong>就是解一个常微分方程（ODE）<span class="arithmatex">\(dZ_t = v(Z_t, t)\,dt\)</span>（L150）：从 <span class="arithmatex">\(Z_0\)</span> = 一团噪声出发，每一刻按网络给的速度走。电脑里用 <strong>Euler 法</strong>：步长 1/N，走 N 步（L98）：</p>
@@ -379,6 +385,8 @@ jupyter lab ch49_latent_diffusion_flow.ipynb</code></pre><p>也可以下载后�
 </tr>
 </tbody>
 </table>
+<p><img alt="直线配对与弯曲的生成路径" src="../figures/49-latent-diffusion-flow-paths.png" />
+<em>图 49-4 · 左：随机配对的直线互相交叉；右：按平均速度走出来的路径不交叉，但弯了。从 0.3 出发，1 步落在 0，10 步到 1.0</em></p>
 <p><strong>一句话</strong>：生成时从噪声出发按网络给的速度 Euler 走 N 步；配对交叉会让路径变弯，reflow 用模型自己生成的配对再训一次，把路径拉直，步数就能降到一两步。</p>
 <h3 id="_2">动画演示：弯路径和直路径</h3>
 <p><img alt="Rectified Flow" src="../animations/49-latent-diffusion-flow.gif" /></p>

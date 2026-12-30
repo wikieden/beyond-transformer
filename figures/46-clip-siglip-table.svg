@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="335" viewBox="0 0 940 335">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">一张余弦表，两个方向各做一遍选择题</text>
+<text x="16.0" y="325.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">橙框是正确配对。左：余弦；中：放大 10 倍后按行 softmax（每行加起来是 1）；右：按列 softmax（每列加起来是 1）。</text>
+<text x="95.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">狗</text>
+<text x="165.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">猫</text>
+<text x="235.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">鸟</text>
+<text x="52.0" y="125.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">狗图</text>
+<rect x="62.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.54"/>
+<rect x="62.0" y="98.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="95.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.96</text>
+<rect x="132.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="165.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.28</text>
+<rect x="202.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.36"/>
+<text x="235.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.6</text>
+<text x="52.0" y="175.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">猫图</text>
+<rect x="62.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.2"/>
+<text x="95.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.28</text>
+<rect x="132.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.54"/>
+<rect x="132.0" y="148.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="165.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.96</text>
+<rect x="202.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.46"/>
+<text x="235.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.8</text>
+<text x="52.0" y="225.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">鸟图</text>
+<rect x="62.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.46"/>
+<text x="95.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.8</text>
+<rect x="132.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.528"/>
+<text x="165.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.936</text>
+<rect x="202.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#6b7280" stroke="none" stroke-width="1.4" opacity="0.56"/>
+<rect x="202.0" y="198.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="235.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">1</text>
+<text x="165.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#6b7280" text-anchor="middle" font-weight="bold">余弦相似度</text>
+<text x="165.0" y="268.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#6b7280" text-anchor="middle" font-weight="bold">正确的在对角线</text>
+<text x="415.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">狗</text>
+<text x="485.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">猫</text>
+<text x="555.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">鸟</text>
+<text x="372.0" y="125.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">狗图</text>
+<rect x="382.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.546"/>
+<rect x="382.0" y="98.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="415.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.972</text>
+<rect x="452.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.061"/>
+<text x="485.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.001</text>
+<rect x="522.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.073"/>
+<text x="555.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.027</text>
+<text x="372.0" y="175.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">猫图</text>
+<rect x="382.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.06"/>
+<text x="415.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.001</text>
+<rect x="452.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.476"/>
+<rect x="452.0" y="148.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="485.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.831</text>
+<rect x="522.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.144"/>
+<text x="555.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.168</text>
+<text x="372.0" y="225.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">鸟图</text>
+<rect x="382.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.101"/>
+<text x="415.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.081</text>
+<rect x="452.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.219"/>
+<text x="485.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.317</text>
+<rect x="522.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.361"/>
+<rect x="522.0" y="198.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="555.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.601</text>
+<text x="485.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#2563eb" text-anchor="middle" font-weight="bold">按行：给图选文字</text>
+<text x="485.0" y="268.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#2563eb" text-anchor="middle" font-weight="bold">−log 平均 0.240</text>
+<text x="735.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">狗</text>
+<text x="805.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">猫</text>
+<text x="875.0" y="88.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="middle" font-weight="normal">鸟</text>
+<text x="692.0" y="125.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">狗图</text>
+<rect x="702.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.476"/>
+<rect x="702.0" y="98.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="735.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.831</text>
+<rect x="772.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.06"/>
+<text x="805.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.001</text>
+<rect x="842.0" y="98.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.068"/>
+<text x="875.0" y="125.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.016</text>
+<text x="692.0" y="175.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">猫图</text>
+<rect x="702.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.06"/>
+<text x="735.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.001</text>
+<rect x="772.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.34"/>
+<rect x="772.0" y="148.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="805.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.559</text>
+<rect x="842.0" y="148.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.119"/>
+<text x="875.0" y="175.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.117</text>
+<text x="692.0" y="225.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="end" font-weight="normal">鸟图</text>
+<rect x="702.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.144"/>
+<text x="735.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.168</text>
+<rect x="772.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.28"/>
+<text x="805.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="normal">0.440</text>
+<rect x="842.0" y="198.0" width="66.0" height="46.0" rx="5" fill="#16a34a" stroke="none" stroke-width="1.4" opacity="0.493"/>
+<rect x="842.0" y="198.0" width="66.0" height="46.0" rx="5" fill="none" stroke="#ea580c" stroke-width="2.2" opacity="1"/>
+<text x="875.0" y="225.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">0.867</text>
+<text x="805.0" y="66.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#16a34a" text-anchor="middle" font-weight="bold">按列：给文字选图</text>
+<text x="805.0" y="268.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#16a34a" text-anchor="middle" font-weight="bold">−log 平均 0.303</text>
+<line x1="278.0" y1="170.0" x2="330.0" y2="170.0" stroke="#ea580c" stroke-width="2"/>
+<polygon points="330.0,170.0 322.1,174.2 322.1,165.8" fill="#ea580c" stroke="#ea580c" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="286.7" y="153.5" width="34.7" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="304.0" y="165.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#ea580c" text-anchor="middle" font-weight="normal">× 10</text>
+<text x="640.0" y="292.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#ea580c" text-anchor="middle" font-weight="bold">总 loss =（0.240 + 0.303）/ 2 ≈ 0.272</text>
+</svg>

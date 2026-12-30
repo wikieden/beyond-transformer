@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 47 章 · MAE 与 DINO：不要标签也能学会看图 · 超越 Transformer">
 <meta name="twitter:description" content="CLIP 还要配文，有没有连文字都不要、只靠图片自己就能学的办法？MAE 为什么要遮掉 75% 这么多？只让 encoder 看剩下的 25% 能省多少？DINO 的&quot;学生跟着老师学，老师又是学生的平均&quot;怎么不会学成一团糟？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/47-mae-dino.html#article","headline":"第 47 章 · MAE 与 DINO：不要标签也能学会看图","url":"https://wikieden.github.io/beyond-transformer/lessons/47-mae-dino.html","description":"CLIP 还要配文，有没有连文字都不要、只靠图片自己就能学的办法？MAE 为什么要遮掉 75% 这么多？只让 encoder 看剩下的 25% 能省多少？DINO 的\"学生跟着老师学，老师又是学生的平均\"怎么不会学成一团糟？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/47-mae-dino.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 47 章 · MAE 与 DINO：不要标签也能学会看图"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/47-mae-dino.html#article","headline":"第 47 章 · MAE 与 DINO：不要标签也能学会看图","url":"https://wikieden.github.io/beyond-transformer/lessons/47-mae-dino.html","description":"CLIP 还要配文，有没有连文字都不要、只靠图片自己就能学的办法？MAE 为什么要遮掉 75% 这么多？只让 encoder 看剩下的 25% 能省多少？DINO 的\"学生跟着老师学，老师又是学生的平均\"怎么不会学成一团糟？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/47-mae-dino.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 47 章 · MAE 与 DINO：不要标签也能学会看图"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -243,6 +243,8 @@ jupyter lab ch47_mae_dino.ipynb</code></pre><p>也可以下载后直接用 VS Co
 <li>整排送进 decoder，每个位置输出一块的像素。</li>
 </ol>
 <p><strong>训完以后</strong>：decoder 扔掉，只留 encoder。用的时候不遮，196 块全给它看，提取的特征拿去分类、检测。</p>
+<p><img alt="MAE 的不对称结构" src="../figures/47-mae-dino-mae.png" />
+<em>图 47-1 · 遮掉 147 块，大 encoder 只处理露出的 49 块；小 decoder 补上 mask token，还原全部 196 块（图案是编的，最右边是示意）</em></p>
 <p><strong>一句话</strong>：encoder 只处理露出的 25%（省掉大部分计算），被遮的位置换成共享的 mask token 交给小 decoder 去补；训完只留 encoder。</p>
 <h3 id="loss2026-11-18">第三步：loss：只在被遮的块上算均方误差（2026-11-18）</h3>
 <p><strong>loss</strong>（L195–L203）：decoder 对每个被遮的块输出 P²·C 个数（16 × 16 × 3 = 768），和原图那块的像素比，算<strong>均方误差</strong>：</p>
@@ -281,6 +283,8 @@ jupyter lab ch47_mae_dino.ipynb</code></pre><p>也可以下载后直接用 VS Co
 <li>decoder 猜 [−1, −0.5, 0.5, 1]；</li>
 <li>差的平方：0.117、0.003、0.003、0.117，平均 <strong>≈ 0.060</strong>。</li>
 </ol>
+<p><img alt="归一化像素与均方误差" src="../figures/47-mae-dino-target.png" />
+<em>图 47-2 · 左：被遮那一块的原像素；右：归一化后的目标（蓝）和 decoder 猜的（绿），四个差的平方平均约 0.060</em></p>
 <p><strong>一句话</strong>：只在被遮的块上，把 decoder 的输出和"每块各自归一化后的像素"比均方误差。</p>
 <h3 id="dino2026-11-18">第四步：DINO：学生学老师的输出分布（2026-11-18）</h3>
 <p><strong>换一种自监督</strong>：MAE 让模型"补图"，DINO 让模型"对同一张图的两个裁剪给出一样的判断"。</p>
@@ -353,6 +357,8 @@ jupyter lab ch47_mae_dino.ipynb</code></pre><p>也可以下载后直接用 VS Co
 </table>
 <p>两招一起用，正好抵消（L195–L198）。第四步的数字里：老师原始输出 [2, 1, 0] 第 1 维最大，c = [1, 0, 0] 把它压下去；温度 0.5 又把分布变尖：同样是 [2, 1, 0]，温度 1 时是 [0.665, 0.245, 0.090]，温度 0.5 时是 [0.867, 0.117, 0.016]。</p>
 <p><strong>DINOv2</strong>（摘要 L37–L43）：同一条路线做大。先从 12 亿张网络图片里检索、去重，挑出 1.42 亿张"精选"的（LVD-142M，L108、L235）；训一个 10 亿参数的 ViT-g，再蒸馏成小模型。它的特征不用微调（frozen features：冻结特征）就能直接拿去做分类、分割、深度估计，常被当成机器人和视频模型的视觉主干。</p>
+<p><img alt="DINO 的学生和老师" src="../figures/47-mae-dino-dino.png" />
+<em>图 47-3 · 第四、五步合起来：学生的分布去贴老师的；梯度只回到学生，老师靠滑动平均慢慢跟着走</em></p>
 <p><strong>一句话</strong>：老师是学生参数的滑动平均（λ ≈ 0.996）；老师输出先减中心再用低温锐化，两招牵制，防止所有图输出同一个分布。</p>
 <h3 id="_2">动画演示：遮掉大半再补回来</h3>
 <p><img alt="MAE 遮挡" src="../animations/47-mae-dino.gif" /></p>

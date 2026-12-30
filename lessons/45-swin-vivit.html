@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴 · 超越 Transformer">
 <meta name="twitter:description" content="ViT 每个小块都看所有小块，图片一大，注意力分数表按块数的平方涨，算不动。Swin 怎么把代价降成&quot;和图片面积成正比&quot;？只在窗口里看，窗口之间的信息怎么传？视频多了一个时间维，ViViT 又怎么切、怎么省？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html#article","headline":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴","url":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html","description":"ViT 每个小块都看所有小块，图片一大，注意力分数表按块数的平方涨，算不动。Swin 怎么把代价降成\"和图片面积成正比\"？只在窗口里看，窗口之间的信息怎么传？视频多了一个时间维，ViViT 又怎么切、怎么省？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-26","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html#article","headline":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴","url":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html","description":"ViT 每个小块都看所有小块，图片一大，注意力分数表按块数的平方涨，算不动。Swin 怎么把代价降成\"和图片面积成正比\"？只在窗口里看，窗口之间的信息怎么传？视频多了一个时间维，ViViT 又怎么切、怎么省？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/45-swin-vivit.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 45 章 · Swin 与 ViViT：只在小窗口里看，窗口每层错开半格；视频再加一条时间轴"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -216,6 +216,8 @@ jupyter lab ch45_swin_vivit.ipynb</code></pre><p>也可以下载后直接用 VS 
 </tbody>
 </table>
 <p>注意力那一项差了 64 倍，正好是 hw / M² = 3136 / 49 = 64。图片边长再翻一倍（h = w = 112），全局那一项变 16 倍（302 亿），窗口那一项只变 4 倍（1.18 亿）。原文的说法是：全局是块数的平方，窗口是线性（L234–L237）。</p>
+<p><img alt="全局与窗口注意力的计算量" src="../figures/45-swin-vivit-cost.png" />
+<em>图 45-1 · 只看注意力那一项。特征图边长翻倍，全局涨 16 倍，窗口只涨 4 倍（两张图纵轴不同）</em></p>
 <p><strong>一句话</strong>：全局注意力的代价是块数的平方；只在 M × M 的窗口里算，代价就变成和块数成正比。</p>
 <h3 id="2026-11-18_1">第二步：窗口注意力：只在自己的窗口里开会（2026-11-18）</h3>
 <p><strong>类比：分班开会。</strong> 把特征图切成不重叠的 M × M 窗口，每个窗口里的小块只和同窗口的小块做注意力（L245 起"Self-attention in non-overlapped windows"）。每个窗口内部就是普通的多头注意力（前作第 13 章），只是"一句话"变短了。</p>
@@ -273,6 +275,8 @@ jupyter lab ch45_swin_vivit.ipynb</code></pre><p>也可以下载后直接用 VS 
 </table>
 <p>第 ℓ 层这两块在不同窗口，互相看不见；第 ℓ + 1 层落进同一个窗口，可以直接对话。</p>
 <p><strong>cyclic shift</strong>（循环移位，L281–L312）：错开后边上会多出一些不满 M × M 的碎窗口（2 × 2 个窗口变成 3 × 3 个）。Swin 的做法是把整张图往左上"卷"一下，碎块拼成满的窗口，窗口个数不变；拼在一起但原来不相邻的块，用 mask 挡住不让它们互相看（前作第 17 章的 −∞）。</p>
+<p><img alt="窗口错开半格" src="../figures/45-swin-vivit-shift.png" />
+<em>图 45-2 · 同色 = 同一个窗口。(3, 3) 和 (4, 4) 在第 ℓ 层分属两个窗口，第 ℓ + 1 层错开 2 格后落进同一个</em></p>
 <p><strong>一句话</strong>：相邻两层一层正常切、一层错开半个窗口，原来分属两个窗口的块就能在下一层见面；碎窗口用循环移位 + mask 处理。</p>
 <h3 id="2026-11-18_3">第四步：层层合并小块，得到金字塔（2026-11-18）</h3>
 <p><strong>类比：地图缩放。</strong> 街道图看细节，城市图看全局。Swin 一开始用很小的块（4 × 4 像素），越往后越把相邻的块合并成大块，像 CNN 一样得到"由细到粗"的多层特征图。</p>
@@ -324,6 +328,8 @@ jupyter lab ch45_swin_vivit.ipynb</code></pre><p>也可以下载后直接用 VS 
 </table>
 <p>Swin-T 的配置 C = 96、各阶段层数 {2, 2, 6, 2}、M = 7 见 L291、L298。最后一个阶段 7 × 7 正好是一个窗口。</p>
 <p><strong>为什么要金字塔</strong>：检测、分割要知道"东西在哪"，需要高分辨率的特征；ViT 从头到尾都是 14 × 14 一种尺寸。Swin 每一层都能当 CNN 主干的替代品接到检测头上，这是它在 COCO 检测、ADE20K 分割上大幅领先的原因（L84–L88）。</p>
+<p><img alt="Swin-T 的四层金字塔" src="../figures/45-swin-vivit-pyramid.png" />
+<em>图 45-3 · 每过一个阶段，2 × 2 个小块拼成一个：块数变 1/4，向量长度变 2 倍</em></p>
 <p><strong>一句话</strong>：从 4 × 4 像素的小块起步，每个阶段把 2 × 2 个相邻块拼起来再压成 2C，得到 H/4 → H/32 的四层金字塔。</p>
 <h3 id="vivit2026-11-18">第五步：ViViT：视频切成"小管子"，先看空间再看时间（2026-11-18）</h3>
 <p><strong>类比：切蛋糕。</strong> 视频是"一摞照片"：T 帧，每帧 H × W。ViT 是在一张照片上切方块；ViViT 是在整摞上切立方块，每块跨几帧（L176–L186）。</p>
@@ -373,6 +379,8 @@ jupyter lab ch45_swin_vivit.ipynb</code></pre><p>也可以下载后直接用 VS 
 </tbody>
 </table>
 <p>原文给的复杂度：Model 2 是 <span class="arithmatex">\(O((n_h n_w)^2 + n_t^2)\)</span>，Model 1 是 <span class="arithmatex">\(O((n_t n_h n_w)^2)\)</span>（L317–L318）。这和 Swin 的"只在窗口里看"是同一个思路：别让所有 token 两两对话，按结构分开看。</p>
+<p><img alt="ViViT 的两种注意力" src="../figures/45-swin-vivit-video.png" />
+<em>图 45-4 · 同样 3136 个 token：全部互相看约 983 万格；先在每段内看、再在 16 段之间看，约 61.5 万格</em></p>
 <p><strong>一句话</strong>：视频按 t × h × w 切成小管子；全部一起看是 token 数的平方，先在每帧内看、再在帧之间看能省一个数量级。</p>
 <h3 id="_2">动画演示：窗口和错开的窗口</h3>
 <p><img alt="Swin 窗口" src="../animations/45-swin-vivit.gif" /></p>

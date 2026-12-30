@@ -17,7 +17,7 @@
 <meta name="twitter:image" content="https://wikieden.github.io/beyond-transformer/og.png">
 <meta name="twitter:title" content="第 48 章 · DDPM：一步步加噪声，再学着一步步去噪 · 超越 Transformer">
 <meta name="twitter:description" content="生成一张图，为什么要先学&quot;把图弄脏&quot;？加噪声的那一路怎么一步跳到任意一步？神经网络到底在学什么，为什么是&quot;猜加进去的噪声&quot;？生成时从一团噪声出发，每一步怎么算，为什么要走 1000 步？">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/48-ddpm.html#article","headline":"第 48 章 · DDPM：一步步加噪声，再学着一步步去噪","url":"https://wikieden.github.io/beyond-transformer/lessons/48-ddpm.html","description":"生成一张图，为什么要先学\"把图弄脏\"？加噪声的那一路怎么一步跳到任意一步？神经网络到底在学什么，为什么是\"猜加进去的噪声\"？生成时从一团噪声出发，每一步怎么算，为什么要走 1000 步？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-11-18","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/48-ddpm.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 48 章 · DDPM：一步步加噪声，再学着一步步去噪"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","@id":"https://wikieden.github.io/beyond-transformer/lessons/48-ddpm.html#article","headline":"第 48 章 · DDPM：一步步加噪声，再学着一步步去噪","url":"https://wikieden.github.io/beyond-transformer/lessons/48-ddpm.html","description":"生成一张图，为什么要先学\"把图弄脏\"？加噪声的那一路怎么一步跳到任意一步？神经网络到底在学什么，为什么是\"猜加进去的噪声\"？生成时从一团噪声出发，每一步怎么算，为什么要走 1000 步？","inLanguage":"zh-CN","image":"https://wikieden.github.io/beyond-transformer/og.png","dateModified":"2026-12-29","author":{"@id":"https://wikieden.github.io/#person"},"publisher":{"@id":"https://wikieden.github.io/#person"},"isPartOf":{"@id":"https://wikieden.github.io/beyond-transformer/#book"},"mainEntityOfPage":"https://wikieden.github.io/beyond-transformer/lessons/48-ddpm.html"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"讲义书合集","item":"https://wikieden.github.io/ai-books/"},{"@type":"ListItem","position":2,"name":"超越 Transformer","item":"https://wikieden.github.io/beyond-transformer/"},{"@type":"ListItem","position":3,"name":"第 48 章 · DDPM：一步步加噪声，再学着一步步去噪"}]}]}</script>
 <script>(function(){try{var d=document.documentElement,t=localStorage.getItem("ab-theme"),f=localStorage.getItem("ab-fs");if(t)d.dataset.theme=t;if(f)d.dataset.fs=f}catch(e){}})();</script>
 <style>:root{--sans:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",sans-serif;--serif:"Songti SC","Noto Serif SC","Source Han Serif SC","STSong",Georgia,serif;--mono:"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
 :root{--bg:#f7f5ef;--fg:#1c1b19;--mute:#6b665c;--line:#e2dccf;--card:#fffdf8;--acc:#a8432a;--acc2:#2b5f8a;--code:#efebe1;--quote:#f1ece0;--fs:16px}
@@ -290,6 +290,10 @@ jupyter lab ch48_ddpm.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 </tbody>
 </table>
 <p>到第 1000 步，原图只剩 0.6%，几乎就是纯噪声。</p>
+<p><img alt="同一张图加不同步数的噪声" src="../figures/48-ddpm-noising.png" />
+<em>图 48-1 · 用式 4 和论文的 β 设置真算出来的：t = 250 还认得出笑脸，t = 500 几乎看不出</em></p>
+<p><img alt="原图系数和噪声系数" src="../figures/48-ddpm-coef.png" />
+<em>图 48-2 · 原图系数从 1 降到 0，噪声系数从 0 升到 1，两者的平方加起来永远是 1</em></p>
 <p><strong>一句话</strong>：<span class="arithmatex">\(\bar\alpha_t\)</span> 是前 t 步保留比例的连乘，<span class="arithmatex">\(x_t = \sqrt{\bar\alpha_t}\,x_0 + \sqrt{1-\bar\alpha_t}\,\epsilon\)</span> 一步就能造出任意一步的脏图。</p>
 <h3 id="2026-11-18_1">第三步：训练：让网络猜"加进去的是哪团噪声"（2026-11-18）</h3>
 <p><strong>类比：修复老照片的学徒。</strong> 师傅拿一张好照片，故意弄脏到某个程度，问学徒"我刚才撒的是哪些灰"。学徒每次都能对答案，因为脏是师傅亲手弄的。</p>
@@ -354,6 +358,8 @@ jupyter lab ch48_ddpm.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 <li>再加 <span class="arithmatex">\(\sigma_{500} z\)</span>，<span class="arithmatex">\(\sigma_{500} = \sqrt{0.01004} \approx 0.100\)</span>；为了看清楚，这里 z 取 0。</li>
 </ol>
 <p>一步只挪了 0.003：每一步只去掉很少的噪声，所以要走 1000 步，<strong>要跑 1000 次网络</strong>。这就是 DDPM 生成慢的原因，下一章的两个办法都在解决它。</p>
+<p><img alt="训练一次与生成一步" src="../figures/48-ddpm-train-sample.png" />
+<em>图 48-3 · 上：训练每次只抽一个 t，网络跑一次；下：生成要从 t = 1000 走到 1，网络跑 1000 次，每次只挪一点点</em></p>
 <p><strong>一句话</strong>：生成时从纯噪声出发，每一步减掉一小部分网络猜出的噪声、放大回来、再撒一点新噪声，走 1000 步得到图。</p>
 <h3 id="u-net-2026-11-18">第五步：网络长什么样：U-Net + 时间步编码（2026-11-18）</h3>
 <p><span class="arithmatex">\(\epsilon_\theta(x_t, t)\)</span> 的输入是一张图、输出是同样大小的一张图（每个像素一个噪声值）。DDPM 用的是 <strong>U-Net</strong>（L323–L326）：</p>
@@ -384,6 +390,8 @@ jupyter lab ch48_ddpm.ipynb</code></pre><p>也可以下载后直接用 VS Code �
 </tr>
 </tbody>
 </table>
+<p><img alt="U-Net 的结构" src="../figures/48-ddpm-unet.png" />
+<em>图 48-4 · 先缩小、再放大，同尺寸的两边用跳线相连；16 × 16 那一层加自注意力，步数 t 的编码送进每一层（尺寸是示意）</em></p>
 <p><strong>一句话</strong>：猜噪声的网络是输入输出同尺寸的 U-Net，步数 t 用 Transformer 的 sin / cos 编码告诉它，所有步共用一套参数。</p>
 <h3 id="_2">动画演示：一团点逐步变成噪声，再逐步变回来</h3>
 <p><img alt="DDPM 加噪去噪" src="../animations/48-ddpm.gif" /></p>

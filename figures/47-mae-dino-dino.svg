@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="360" viewBox="0 0 940 360">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">DINO：学生去贴老师的分布，老师慢慢跟着学生走</text>
+<text x="16.0" y="350.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">数字是正文编的例子（K = 3）。梯度只更新学生；老师每一步按 θₜ ← 0.996 θₜ + 0.004 θₛ 挪一点。</text>
+<rect x="20.0" y="150.0" width="100.0" height="60.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="70.0" y="176.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">同一张图</text>
+<text x="70.0" y="192.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">随机裁两次</text>
+<rect x="180.0" y="70.0" width="130.0" height="64.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="245.0" y="98.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">学生 ViT</text>
+<text x="245.0" y="115.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">输出 [1, 2, 0]</text>
+<rect x="180.0" y="230.0" width="130.0" height="64.0" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.4" opacity="1"/>
+<text x="245.0" y="258.3" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13.5" fill="#1f2937" text-anchor="middle" font-weight="bold">老师 ViT</text>
+<text x="245.0" y="275.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">输出 [2, 1, 0]</text>
+<line x1="120.0" y1="157.7" x2="180.0" y2="131.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="180.0,131.0 174.5,138.1 171.0,130.3" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="98.0" y="120.3" width="52.0" height="16.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="124.0" y="131.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">头部特写</text>
+<line x1="120.0" y1="203.4" x2="180.0" y2="231.5" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="180.0,231.5 171.0,232.0 174.6,224.3" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="105.5" y="227.5" width="41.0" height="16.0" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="126.0" y="239.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11" fill="#4b5563" text-anchor="middle" font-weight="normal">全身照</text>
+<rect x="360.0" y="230.0" width="120.0" height="64.0" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.4" opacity="1"/>
+<text x="420.0" y="258.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">减中心</text>
+<text x="420.0" y="275.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">→ [1, 1, 0]</text>
+<rect x="520.0" y="230.0" width="130.0" height="64.0" rx="8" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.4" opacity="1"/>
+<text x="585.0" y="258.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">除以温度 0.5</text>
+<text x="585.0" y="275.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">→ [2, 2, 0]</text>
+<line x1="310.0" y1="262.0" x2="360.0" y2="262.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="360.0,262.0 352.1,266.2 352.1,257.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="480.0" y1="262.0" x2="520.0" y2="262.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="520.0,262.0 512.1,266.2 512.1,257.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="712.0" y="112.8" width="30.0" height="17.1" rx="2" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="727.0" y="107.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1f2937" text-anchor="middle" font-weight="normal">0.245</text>
+<rect x="752.0" y="83.4" width="30.0" height="46.6" rx="2" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="767.0" y="78.4" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1f2937" text-anchor="middle" font-weight="normal">0.665</text>
+<rect x="792.0" y="123.7" width="30.0" height="6.3" rx="2" fill="#2563eb" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="807.0" y="118.7" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1f2937" text-anchor="middle" font-weight="normal">0.090</text>
+<line x1="706.0" y1="130.0" x2="830.0" y2="130.0" stroke="#1f2937" stroke-width="1.4"/>
+<rect x="712.0" y="257.2" width="30.0" height="32.8" rx="2" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="727.0" y="252.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1f2937" text-anchor="middle" font-weight="normal">0.468</text>
+<rect x="752.0" y="257.2" width="30.0" height="32.8" rx="2" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="767.0" y="252.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1f2937" text-anchor="middle" font-weight="normal">0.468</text>
+<rect x="792.0" y="285.6" width="30.0" height="4.4" rx="2" fill="#7c3aed" stroke="none" stroke-width="1.4" opacity="0.8"/>
+<text x="807.0" y="280.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="10.5" fill="#1f2937" text-anchor="middle" font-weight="normal">0.063</text>
+<line x1="706.0" y1="290.0" x2="830.0" y2="290.0" stroke="#1f2937" stroke-width="1.4"/>
+<line x1="312.0" y1="102.0" x2="700.0" y2="102.0" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="700.0,102.0 692.1,106.2 692.1,97.8" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="449.0" y="85.5" width="114.0" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="506.0" y="97.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#2563eb" text-anchor="middle" font-weight="normal">softmax（温度 1）</text>
+<line x1="652.0" y1="262.0" x2="700.0" y2="262.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="700.0,262.0 692.1,266.2 692.1,257.8" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="850.0" y="140.0" width="74.0" height="76.0" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="1.4" opacity="1"/>
+<text x="887.0" y="174.1" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="13" fill="#1f2937" text-anchor="middle" font-weight="bold">交叉熵</text>
+<text x="887.0" y="191.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">≈ 1.003</text>
+<line x1="834.0" y1="110.0" x2="866.0" y2="138.0" stroke="#2563eb" stroke-width="1.6"/>
+<polygon points="866.0,138.0 857.2,135.9 862.8,129.6" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="834.0" y1="256.0" x2="866.0" y2="218.0" stroke="#7c3aed" stroke-width="1.6"/>
+<polygon points="866.0,218.0 864.1,226.8 857.6,221.4" fill="#7c3aed" stroke="#7c3aed" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polyline points="887.0,138.0 887.0,50.0 245.0,50.0 245.0,68.0" fill="none" stroke="#dc2626" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<polygon points="245.0,68.0 240.8,60.1 249.2,60.1" fill="#dc2626" stroke="#dc2626" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="521.8" y="33.5" width="88.5" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="566.0" y="45.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#dc2626" text-anchor="middle" font-weight="normal">梯度只回到学生</text>
+<line x1="245.0" y1="136.0" x2="245.0" y2="228.0" stroke="#0d9488" stroke-width="2.4"/>
+<polygon points="245.0,228.0 240.8,220.1 249.2,220.1" fill="#0d9488" stroke="#0d9488" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="251.0" y="175.5" width="189.7" height="16.5" rx="3" fill="#ffffff" stroke="none" stroke-width="1.4" opacity="0.9"/>
+<text x="255.0" y="187.5" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#0d9488" text-anchor="start" font-weight="normal">滑动平均 λ = 0.996（不传梯度）</text>
+<text x="500.0" y="316.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#6b7280" text-anchor="middle" font-weight="normal">减中心防“全押一类”，低温度防“平均分”：两招互相抵消</text>
+</svg>

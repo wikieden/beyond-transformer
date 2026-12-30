@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="330" viewBox="0 0 920 330">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="16.0" y="26.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#1f2937" text-anchor="start" font-weight="bold">CLIP 的两条路：图和文字各走各的编码器，最后在同一个空间里比方向</text>
+<text x="16.0" y="320.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#6b7280" text-anchor="start" font-weight="normal">向量是正文里编的 2 维例子，已经缩成长度 1，所以都落在圆上；夹角越小，点积（余弦）越大。</text>
+<rect x="20.0" y="70.0" width="110.0" height="64.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="75.0" y="105.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">图片</text>
+<rect x="165.0" y="70.0" width="130.0" height="64.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="230.0" y="97.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">图片编码器</text>
+<text x="230.0" y="113.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">（ViT）</text>
+<rect x="330.0" y="70.0" width="130.0" height="64.0" rx="8" fill="#e0ecff" stroke="#2563eb" stroke-width="1.4" opacity="1"/>
+<text x="395.0" y="98.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">× Wᵢ，归一化</text>
+<text x="395.0" y="114.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">长度变成 1</text>
+<line x1="130.0" y1="102.0" x2="165.0" y2="102.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="165.0,102.0 157.1,106.2 157.1,97.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="295.0" y1="102.0" x2="330.0" y2="102.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="330.0,102.0 322.1,106.2 322.1,97.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="462.0" y1="102.0" x2="540.0" y2="149.8" stroke="#2563eb" stroke-width="2"/>
+<polygon points="540.0,149.8 531.0,149.2 535.4,142.0" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<rect x="20.0" y="200.0" width="110.0" height="64.0" rx="8" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.4" opacity="1"/>
+<text x="75.0" y="235.8" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">配文“一只狗”</text>
+<rect x="165.0" y="200.0" width="130.0" height="64.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="230.0" y="227.6" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">文字编码器</text>
+<text x="230.0" y="243.9" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">（Transformer）</text>
+<rect x="330.0" y="200.0" width="130.0" height="64.0" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1.4" opacity="1"/>
+<text x="395.0" y="228.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12.5" fill="#1f2937" text-anchor="middle" font-weight="bold">× Wₜ，归一化</text>
+<text x="395.0" y="244.2" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="11.5" fill="#4b5563" text-anchor="middle" font-weight="normal">长度变成 1</text>
+<line x1="130.0" y1="232.0" x2="165.0" y2="232.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="165.0,232.0 157.1,236.2 157.1,227.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="295.0" y1="232.0" x2="330.0" y2="232.0" stroke="#4b5563" stroke-width="1.6"/>
+<polygon points="330.0,232.0 322.1,236.2 322.1,227.8" fill="#4b5563" stroke="#4b5563" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<line x1="462.0" y1="232.0" x2="540.0" y2="182.2" stroke="#16a34a" stroke-width="2"/>
+<polygon points="540.0,182.2 535.6,190.1 531.0,183.0" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<path d="M 780 280 A 200 200 0 0 0 580 80" fill="none" stroke="#d1d5db" stroke-width="1.5"/>
+<line x1="580.0" y1="280.0" x2="795.0" y2="280.0" stroke="#d1d5db" stroke-width="1.4"/>
+<line x1="580.0" y1="280.0" x2="580.0" y2="70.0" stroke="#d1d5db" stroke-width="1.4"/>
+<line x1="580.0" y1="280.0" x2="780.0" y2="280.0" stroke="#2563eb" stroke-width="2.4"/>
+<polygon points="780.0,280.0 772.1,284.2 772.1,275.8" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="788.0" y="296.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">I₁ 狗图</text>
+<line x1="580.0" y1="280.0" x2="580.0" y2="80.0" stroke="#2563eb" stroke-width="2.4"/>
+<polygon points="580.0,80.0 584.2,87.9 575.8,87.9" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="570.0" y="72.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="end" font-weight="bold">I₂ 猫图</text>
+<line x1="580.0" y1="280.0" x2="700.0" y2="120.0" stroke="#2563eb" stroke-width="2.4"/>
+<polygon points="700.0,120.0 698.6,128.9 691.9,123.8" fill="#2563eb" stroke="#2563eb" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="712.0" y="124.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#2563eb" text-anchor="start" font-weight="bold">I₃ 鸟图 = T₃“一只鸟”</text>
+<line x1="580.0" y1="280.0" x2="772.0" y2="224.0" stroke="#16a34a" stroke-width="2.4"/>
+<polygon points="772.0,224.0 765.6,230.3 763.2,222.2" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="782.0" y="224.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">T₁“一只狗”</text>
+<line x1="580.0" y1="280.0" x2="636.0" y2="88.0" stroke="#16a34a" stroke-width="2.4"/>
+<polygon points="636.0,88.0 637.8,96.8 629.7,94.4" fill="#16a34a" stroke="#16a34a" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" opacity="1"/>
+<text x="646.0" y="84.0" font-family="'PingFang SC','Hiragino Sans GB','Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="12" fill="#16a34a" text-anchor="start" font-weight="bold">T₂“一只猫”</text>
+</svg>
